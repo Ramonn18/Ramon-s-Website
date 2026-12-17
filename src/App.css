@@ -34,12 +34,14 @@
   position: absolute;
   inset: 0;
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  /* The middle column leaves both nav groups their room on either side */
+  grid-template-columns: 1fr clamp(300px, 100vw - 620px, 620px) 1fr;
   align-items: center;
 }
 
 .nav {
   position: relative;
+  z-index: 1;
   display: flex;
   gap: 24px;
   margin: 0;
@@ -63,21 +65,48 @@
   pointer-events: none;
 }
 
+/* The button's size and place, which the 3D object follows. From Figma
+   (1440 × 900): 568 across, centered 38 below the middle. */
 .mark {
   position: relative;
+  top: 4.2svh;
   grid-column: 2;
+  justify-self: center;
   display: block;
-  /* Leaves both nav groups their room on either side */
-  width: clamp(300px, 100vw - 620px, 620px);
-  max-height: 68.9svh; /* keeps the lid below the labels on short screens */
+  width: min(91.6%, 63.1svh);
   aspect-ratio: 1;
   padding: 0;
   border: 0;
   border-radius: var(--radius-lg);
   background: none;
   cursor: pointer;
+  pointer-events: none;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Only the object reacts to the pointer, not the empty space around it. This
+   traces the box with its lid open and closed, as seen from the home camera
+   (VIEW in homeObjectScene.js): redraw it if that view changes. */
+.mark__hit {
+  position: absolute;
+  inset: -5%;
+  clip-path: polygon(
+    10% 11%,
+    20% 0,
+    70% 5%,
+    74% 23%,
+    80% 24%,
+    82% 44%,
+    70% 94%,
+    63% 97%,
+    35% 91%,
+    22% 81%,
+    16% 69%,
+    28% 34%,
+    23% 34%
+  );
+  pointer-events: auto;
 }
 
 .mark:disabled {
@@ -155,46 +184,71 @@
   }
 }
 
-/* Tablet and phone: stack the nav above and below the monogram */
+/* Tablet and phone, from the Figma mobile frames (390 × 844): the menu is one
+   centered column with the button below it */
 @media (max-width: 860px) {
   .hub {
-    grid-template-columns: 1fr;
-    grid-template-rows: 1fr auto 1fr;
-    justify-items: center;
-    row-gap: 8px;
-    padding-block: 96px;
+    --menu-top: clamp(64px, 12.9svh, 109px);
+    --menu-height: 207px; /* four 48px links, 5px apart */
+    --mark-size: min(89vw, 46svh);
+    /* 66% down, or lower when a short screen needs the room for the menu */
+    --mark-middle: max(
+      66.1svh,
+      var(--menu-top) + var(--menu-height) + 24px + var(--mark-size) * 0.54
+    );
+    display: block;
   }
 
   .nav {
-    gap: 8px;
-  }
-
-  /* Nav above, monogram in the middle, nav below */
-  .nav--left {
-    grid-row: 1;
-    align-self: end;
-    justify-self: center;
-    margin: 0 0 24px;
-  }
-
-  .nav--right {
-    /* One link on each side of the stand */
-    grid-row: 3;
-    align-self: start;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    column-gap: clamp(88px, 30vw, 160px);
+    position: absolute;
+    left: 0;
+    right: 0;
     justify-self: stretch;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
     margin: 0;
   }
 
-  .nav--right .nav__item:first-child {
-    justify-self: end;
+  .nav--left {
+    top: var(--menu-top);
+  }
+
+  .nav--right {
+    top: calc(var(--menu-top) + 106px);
   }
 
   .mark {
-    grid-row: 2;
-    grid-column: auto;
-    width: min(84vw, 46svh);
+    position: absolute;
+    top: var(--mark-middle);
+    left: 50%;
+    width: var(--mark-size);
+    translate: -50% -50%;
+  }
+}
+
+/* Phone on its side: menu on the left, button on the right */
+@media (max-width: 860px) and (max-height: 520px) {
+  .hub {
+    --menu-top: calc(50svh - var(--menu-height) / 2);
+    --mark-size: 66svh;
+    --mark-middle: 54svh;
+  }
+
+  .nav {
+    right: 50%;
+  }
+
+  .mark {
+    left: 68%;
+  }
+}
+
+/* Phones keep fewer labels: the size on top, the ratio at the bottom */
+@media (max-width: 600px) {
+  .stage .meta--top .meta__ratio,
+  .stage .meta--bottom .meta__live,
+  .stage .meta--bottom .meta__size {
+    display: none;
   }
 }

@@ -63,7 +63,9 @@
   --crosshair-inset: clamp(16px, 3.4vw, 49px);
   /* The floor keeps the label clear of the crosshair's vertical stroke */
   --label-indent: clamp(32px, 3.19vw, 46px);
-  --label-baseline: clamp(20px, 4.24vw, 61px);
+  /* Label row: its middle sits 11px outside the crosshair's horizontal stroke
+     on every screen (half the crosshair, less 11px, less half the 18px line) */
+  --label-baseline: calc(var(--crosshair-inset) + var(--crosshair-size) / 2 - 20px);
 
   --content-max: 1334px;
   --measure: 1115px; /* entry column: images, tables, embeds */

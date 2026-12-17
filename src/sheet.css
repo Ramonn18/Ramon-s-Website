@@ -90,7 +90,7 @@
 }
 
 .meta--bottom {
-  bottom: calc(var(--label-baseline) - 7px);
+  bottom: var(--label-baseline); /* mirrors the top row exactly */
 }
 
 .meta__start {

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Link } from 'react-router'
 import { MotionConfig, motion, useReducedMotion } from 'motion/react'
 import loadingAnimation from './assets/loading.gif'
@@ -59,6 +59,21 @@ function useViewportLabels() {
   }
 }
 
+// Desktop layout with a mouse. Touch screens can't hover, and below this width
+// the page switches to the stacked layout, so there the lid stays open.
+const LID_HOVER = '(min-width: 861px) and (hover: hover) and (pointer: fine)'
+
+function useMediaQuery(query) {
+  return useSyncExternalStore(
+    (onChange) => {
+      const media = window.matchMedia(query)
+      media.addEventListener('change', onChange)
+      return () => media.removeEventListener('change', onChange)
+    },
+    () => window.matchMedia(query).matches,
+  )
+}
+
 function MetaRow({ position, collapsed, ratio, size, transition }) {
   return (
     <motion.p
@@ -75,8 +90,8 @@ function MetaRow({ position, collapsed, ratio, size, transition }) {
         LIVE
       </span>
       <span className="meta__end">
-        <span>{ratio}</span>
-        <span>{size}</span>
+        <span className="meta__ratio">{ratio}</span>
+        <span className="meta__size">{size}</span>
       </span>
     </motion.p>
   )
@@ -126,6 +141,8 @@ export default function App() {
   const [litIndex, setLitIndex] = useState(-1)
   const [hovered, setHovered] = useState(false)
   const [held, setHeld] = useState(false)
+  const [focused, setFocused] = useState(false)
+  const lidFollowsMouse = useMediaQuery(LID_HOVER)
   const buttonRef = useRef(null)
 
   useEffect(() => {
@@ -159,6 +176,10 @@ export default function App() {
   // Halfway down on hover, all the way on press, and it stays down while the
   // menu it opened is showing.
   const press = held || open ? 'pressed' : hovered ? 'half' : 'raised'
+
+  // With a mouse the lid lifts while the pointer is on the button and drops when
+  // it leaves, whether or not the menu is open. Keyboard focus lifts it too.
+  const lidOpen = !loading && (!lidFollowsMouse || hovered || held || focused)
 
   const toggleNav = () => {
     setHasToggled(true)
@@ -209,7 +230,7 @@ export default function App() {
           <HomeObject
             frameRef={buttonRef}
             press={press}
-            lidOpen={!loading}
+            lidOpen={lidOpen}
             reduceMotion={Boolean(reduceMotion)}
           />
         </motion.div>
@@ -229,7 +250,9 @@ export default function App() {
             type="button"
             className="mark"
             onClick={toggleNav}
+            // Move as well as enter: the pointer may already be here when loading ends
             onPointerEnter={(event) => setHovered(event.pointerType !== 'touch')}
+            onPointerMove={(event) => setHovered(event.pointerType !== 'touch')}
             onPointerLeave={() => {
               setHovered(false)
               setHeld(false)
@@ -237,10 +260,14 @@ export default function App() {
             onPointerDown={() => setHeld(true)}
             onPointerUp={() => setHeld(false)}
             onPointerCancel={() => setHeld(false)}
+            onFocus={(event) => setFocused(event.currentTarget.matches(':focus-visible'))}
+            onBlur={() => setFocused(false)}
             disabled={loading}
             aria-expanded={open}
             aria-label={open ? 'Hide menu' : 'Show menu'}
-          />
+          >
+            <span className="mark__hit" />
+          </button>
 
           <NavGroup
             items={NAV_RIGHT}

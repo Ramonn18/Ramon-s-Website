@@ -33,8 +33,10 @@ const LID = { closed: 88, open: -4 }
 const TRAVEL = { raised: 0, half: -0.009, pressed: -0.022 }
 
 // Springs: higher stiffness is faster, lower damping bounces more
+// `max` is a hard stop: the lid lands on the box and bounces instead of
+// passing through it.
 const SPRINGS = {
-  lid: { stiffness: 70, damping: 9 },
+  lid: { stiffness: 90, damping: 11, max: LID.closed },
   press: { stiffness: 420, damping: 26 },
   azimuth: { stiffness: 30, damping: 11 },
   elevation: { stiffness: 30, damping: 11 },
@@ -43,8 +45,8 @@ const SPRINGS = {
 const MAX_STEP = 1 / 60
 const MAX_PIXELS = 4_000_000
 
-// Draws the Home object on `canvas`, centered in the canvas and sized to match
-// `frame`, the element people click. Renders only while something is moving.
+// Draws the Home object on `canvas`, centered on and sized to match
+// `frameElement`, the element people click. Renders only while something is moving.
 export async function createHomeObject(canvas, frameElement, { reduceMotion = false } = {}) {
   const gltf = await new GLTFLoader().loadAsync(modelUrl)
 
@@ -133,6 +135,10 @@ export async function createHomeObject(canvas, frameElement, { reduceMotion = fa
       for (const s of Object.values(state)) {
         s.velocity += (s.stiffness * (s.target - s.value) - s.damping * s.velocity) * dt
         s.value += s.velocity * dt
+        if (s.max !== undefined && s.value > s.max) {
+          s.value = s.max
+          s.velocity *= -0.2
+        }
       }
     }
     for (const [name, s] of Object.entries(state)) {
@@ -165,6 +171,17 @@ export async function createHomeObject(canvas, frameElement, { reduceMotion = fa
     frameHeight = Math.min(frameElement.clientWidth, frameElement.clientHeight)
     const visibleHeight = (VIEW.span * clientHeight) / frameHeight
     camera.fov = MathUtils.radToDeg(2 * Math.atan(visibleHeight / 2 / VIEW.distance))
+    // Slides the picture so the object sits where the click area is
+    const view = canvas.getBoundingClientRect()
+    const area = frameElement.getBoundingClientRect()
+    camera.setViewOffset(
+      clientWidth,
+      clientHeight,
+      view.left + view.width / 2 - (area.left + area.width / 2),
+      view.top + view.height / 2 - (area.top + area.height / 2),
+      clientWidth,
+      clientHeight,
+    )
     camera.updateProjectionMatrix()
     draw()
   }
