@@ -28,7 +28,7 @@ const FOCUS = { range: 0.1, falloff: 0.5, blur: 0.045 }
 // How far the camera drifts as the pointer crosses the window, in degrees
 const DRIFT = { azimuth: 9, elevation: 6 }
 // Lid angle in degrees: 0 is as modeled (upright), 90 is flat over the button
-const LID = { closed: 88, open: -4 }
+const LID = { closed: 88, open: -4, solid: 45 }
 // Button travel, in model units (the button stands 0.055 above its collar)
 const TRAVEL = { raised: 0, half: -0.009, pressed: -0.022 }
 
@@ -87,6 +87,8 @@ export async function createHomeObject(canvas, frameElement, { reduceMotion = fa
 
   const button = object.getObjectByName('Button')
   const lid = object.getObjectByName('Cover')
+  const lidMaterial = lid.material
+  const openOpacity = lidMaterial.opacity
   const buttonY = button.position.y
   const buttonAt = button.getWorldPosition(new Vector3())
   const aim = buttonAt.clone().add(AIM)
@@ -107,6 +109,15 @@ export async function createHomeObject(canvas, frameElement, { reduceMotion = fa
 
   const draw = () => {
     lid.rotation.x = MathUtils.degToRad(state.lid.value)
+    // See-through while open, solid by the time it covers the button, so the
+    // logo never shows through the closed lid
+    lidMaterial.opacity = MathUtils.mapLinear(
+      MathUtils.clamp(state.lid.value, LID.open, LID.solid),
+      LID.open,
+      LID.solid,
+      openOpacity,
+      1,
+    )
     button.position.y = buttonY + state.press.value
     const azimuth = MathUtils.degToRad(state.azimuth.value)
     const elevation = MathUtils.degToRad(state.elevation.value)
