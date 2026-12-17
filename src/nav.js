@@ -1,7 +1,7 @@
 // Site navigation, shared by the Home screen and the page header.
 // Pages that don't exist yet point at placeholders on Home.
 export const NAV_LEFT = [
-  { label: 'UX/UI projects', to: '/#ux-ui-projects' },
+  { label: 'UX/UI projects', to: '/projects' },
   { label: 'Design', to: '/#design' },
 ]
 

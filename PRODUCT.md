@@ -26,8 +26,9 @@ Undecided. Not yet stated by the user.
 
 - The site is interactive; animation and motion are expected.
 - Pages are designed in Figma first (file "Ramon's website", key `KioVKyRwqwoKVVl5lSGULD`). The Home landing page is frame `79:125`.
+- UX/UI projects: one Markdown file per project in `src/projects/`, listed with category filters and a cursor-driven preview, each opening a case study. Every project except aPair is a placeholder.
 - Hosted on Netlify as a static build with no server. `netlify.toml` holds the build settings and the single-page-app redirect.
-- Blog: a thesis process log. Ramon writes each entry himself as a Markdown file in `src/posts/`. Entries are dated, numbered, tagged with a thesis phase (Research, Concept, Prototype, Critique), and can be filtered by phase. They can include writing, images and sketches, sources, and Figma or video embeds. Drafts are hidden on the live site.
+- Blog: a thesis process log. Ramon writes each entry himself as a Markdown file in `src/posts/`. Entries are dated, numbered, tagged with a topic and phase, and grouped by year. A narrator reads each entry aloud with the browser's built-in voice, following along paragraph by paragraph. They can include writing, images and sketches, sources, and Figma or video embeds. Drafts are hidden on the live site.
 
 ## Brand Commitments
 

@@ -1,92 +1,80 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { Link } from 'react-router'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import SheetMarks from '../SheetMarks.jsx'
-import SiteHeader from '../SiteHeader.jsx'
 import SiteFooter from '../SiteFooter.jsx'
-import { formatDate, phases, posts } from './posts.js'
+import SiteHeader from '../SiteHeader.jsx'
+import { canNarrate } from './narration.js'
+import { formatDate, posts, postsByYear } from './posts.js'
+import SunScene from './SunScene.jsx'
+import '../pages.css'
 import './blog.css'
 
-const ALL = 'All'
+const entries = (count) => `${count} ${count === 1 ? 'entry' : 'entries'}`
 
 export default function BlogIndex() {
-  const reduceMotion = useReducedMotion()
-  const [phase, setPhase] = useState(ALL)
-  const visible = phase === ALL ? posts : posts.filter((post) => post.phase === phase)
-
   useEffect(() => {
     document.title = 'Blog — Ramon Naula'
   }, [])
 
   return (
-    <div className="sheet">
-      <SheetMarks detail={`Entries ${posts.length}`} />
-
+    <div className="sheet blog-index">
       <div className="page">
         <SiteHeader />
 
         <main>
-          <section className="blog-intro">
-            <h1 className="blog-intro__title">Blog</h1>
-            <p className="blog-intro__lead">
-              A process log documenting my thesis, entry by entry: research, concepts, frustrations,
-              prototypes and critiques.
+          <section className="page-hero blog-index__hero">
+            <p className="overline overline--accent">
+              Journal&ensp;·&ensp;{entries(posts.length)}, and counting
+            </p>
+            <h1 className="page-title">Ramon’s Blog</h1>
+            <p className="page-lead">
+              Welcome to my Blog page, I am a product designer / Graphic designer based in the east
+              coast. I am a passionate Designer, food enthusiast and a major nerd in Cultural
+              Studies.
             </p>
           </section>
 
-          {phases.length > 1 && (
-            <div className="phase-filter" role="group" aria-label="Filter entries by phase">
-              {[ALL, ...phases].map((option) => (
-                <button
-                  key={option}
-                  type="button"
-                  className="pill pill--button"
-                  aria-pressed={phase === option}
-                  onClick={() => setPhase(option)}
-                >
-                  {option}
-                </button>
-              ))}
-            </div>
-          )}
+          <SunScene />
 
-          {posts.length === 0 ? (
-            <p className="blog-empty">No entries published yet.</p>
-          ) : (
-            <ul className="entry-list">
-              <AnimatePresence initial={false} mode="popLayout">
-                {visible.map((post) => (
-                  <motion.li
-                    key={post.slug}
-                    layout={!reduceMotion}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: reduceMotion ? 0 : 0.4, ease: [0, 0, 0.58, 1] }}
-                  >
-                    <Link className="entry-row" to={`/blog/${post.slug}`}>
-                      <span className="entry-row__number">{post.number}</span>
-                      <span className="entry-row__main">
-                        <time className="entry-row__date" dateTime={post.date}>
-                          {formatDate(post.date)}
-                        </time>
+          <div className="years">
+            {postsByYear.map(({ year, posts: inYear }) => (
+              <section className="year" key={year} aria-labelledby={`year-${year}`}>
+                <header className="year__header">
+                  <h2 className="year__title" id={`year-${year}`}>
+                    {year}
+                  </h2>
+                  <p className="year__count">{entries(inYear.length)}</p>
+                </header>
+
+                <ul className="year__entries">
+                  {inYear.map((post) => (
+                    <li key={post.slug}>
+                      <Link className="entry-row" to={`/blog/${post.slug}`}>
                         <span className="entry-row__title">{post.title}</span>
-                        {post.summary && (
-                          <span className="entry-row__summary">
-                            <span>{post.summary}</span>
+                        {post.summary && <span className="entry-row__summary">{post.summary}</span>}
+                        <span className="entry-row__meta">
+                          <span className="entry-row__topic">
+                            {[post.topic, post.phase].filter(Boolean).join(' · ')}
                           </span>
-                        )}
-                      </span>
-                      <span className="entry-row__tags">
-                        {post.phase && <span className="pill">{post.phase}</span>}
-                        {post.draft && <span className="pill pill--draft">Draft</span>}
-                      </span>
-                    </Link>
-                  </motion.li>
-                ))}
-              </AnimatePresence>
-            </ul>
-          )}
+                          <span>
+                            {post.number} · <time dateTime={post.date}>{formatDate(post.date)}</time>{' '}
+                            · {post.minutes} min
+                          </span>
+                          {canNarrate && (
+                            <span className="tag">
+                              <span aria-hidden="true">▶</span> Narrated
+                            </span>
+                          )}
+                          {post.draft && <span className="tag tag--draft">Draft</span>}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+
+          {posts.length === 0 && <p className="page-lead">No entries published yet.</p>}
         </main>
 
         <SiteFooter />

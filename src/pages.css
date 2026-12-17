@@ -1,0 +1,224 @@
+/*
+  Shared by the inner pages (blog, projects). Layout and sizes follow the Figma
+  "Blog Page-2" and "Porject page 1-2" frames (1440 wide); values are tokens
+  from tokens.css.
+*/
+
+.page {
+  width: 100%;
+  max-width: calc(var(--content-max) + 2 * var(--page-gutter));
+  margin: 0 auto;
+  padding: clamp(16px, 1.4vw, 20px) var(--page-gutter) 0;
+}
+
+/* ---------- Type ---------- */
+.overline {
+  margin: 0;
+  font: var(--type-overline);
+  letter-spacing: var(--track-overline);
+  text-transform: uppercase;
+  color: var(--text-quiet);
+}
+
+.overline--accent {
+  color: var(--crimson-deep);
+}
+
+.page-hero {
+  display: grid;
+  gap: var(--space-24);
+  max-width: 620px;
+  padding-top: clamp(64px, 8.8vw, 127px);
+}
+
+.page-title {
+  margin: 0;
+  font: var(--type-display);
+  letter-spacing: var(--track-display);
+  text-wrap: balance;
+}
+
+.page-lead {
+  margin: 0;
+  font: var(--type-body-large);
+  color: var(--text-quiet);
+}
+
+.link {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.link:hover {
+  color: var(--link-hover);
+  text-decoration-thickness: 2px;
+}
+
+/* ---------- Filter pills ---------- */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--target);
+  padding: 0 var(--space-16);
+  border: var(--stroke) solid var(--ink);
+  border-radius: var(--radius-full);
+  background: none;
+  font: var(--type-nav);
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background-color var(--speed) var(--ease-out),
+    color var(--speed) var(--ease-out);
+}
+
+.filter__count {
+  font: var(--type-caption);
+  color: var(--text-quiet);
+}
+
+.filter:hover {
+  background: var(--white);
+}
+
+.filter[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--floral-white);
+}
+
+.filter[aria-pressed='true'] .filter__count {
+  color: var(--silver);
+}
+
+/* ---------- Small outlined tag ---------- */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 10px;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-full);
+  font: var(--type-caption);
+  color: var(--crimson-deep);
+  white-space: nowrap;
+}
+
+.tag--draft {
+  border-style: dashed;
+  color: var(--text-quiet);
+}
+
+/* ---------- Images and their empty slots ---------- */
+.media {
+  display: block;
+  width: 100%;
+  border-radius: var(--radius-lg);
+  object-fit: cover;
+}
+
+.media--empty {
+  display: grid;
+  place-items: center;
+  padding: var(--space-16);
+  background: var(--placeholder);
+  font: var(--type-button);
+  color: var(--text-quiet);
+  text-align: center;
+}
+
+.media--hero {
+  aspect-ratio: 1280 / 560;
+}
+
+/* ---------- Previous / next ---------- */
+.pager {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-24);
+  margin-top: clamp(64px, 6.7vw, 96px);
+}
+
+.pager__card {
+  display: grid;
+  align-content: start;
+  gap: var(--space-8);
+  padding: 30px clamp(20px, 2.4vw, 34px);
+  border: var(--stroke) solid var(--ink);
+  border-radius: var(--radius-card);
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color var(--speed) var(--ease-out);
+}
+
+.pager__card--next {
+  grid-column: 2;
+}
+
+.pager__title {
+  font: var(--type-h4);
+  letter-spacing: var(--track-h4);
+  text-wrap: balance;
+}
+
+.pager__card:hover {
+  background: var(--white);
+}
+
+.pager__card:hover .pager__title {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+/* ---------- Nothing here ---------- */
+.missing {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-24);
+  padding-top: clamp(64px, 8.8vw, 127px);
+  font: var(--type-body-large);
+}
+
+.missing p {
+  margin: 0;
+}
+
+/* ---------- Footer ---------- */
+.site-footer {
+  margin-top: clamp(80px, 8.33vw, 120px);
+  padding-bottom: clamp(40px, 4.4vw, 64px);
+  font: var(--type-caption);
+  letter-spacing: var(--track-caption);
+  color: var(--text-quiet);
+  text-align: center;
+}
+
+@media (max-width: 720px) {
+  .pager {
+    grid-template-columns: 1fr;
+  }
+
+  .pager__card--next {
+    grid-column: 1;
+  }
+
+  .media--hero {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filter,
+  .pager__card {
+    transition: none;
+  }
+}

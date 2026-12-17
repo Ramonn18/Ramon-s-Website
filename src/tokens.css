@@ -57,7 +57,6 @@
   --radius-full: 999px;
 
   /* ---------- Sheet geometry ---------- */
-  --sheet-width: 1440px;
   --gutter: clamp(20px, 3.68vw, 53px);
   --crosshair-size: clamp(40px, 4.44vw, 64px);
   --crosshair-inset: clamp(16px, 3.4vw, 49px);
@@ -67,14 +66,10 @@
      on every screen (half the crosshair, less 11px, less half the 18px line) */
   --label-baseline: calc(var(--crosshair-inset) + var(--crosshair-size) / 2 - 20px);
 
-  --content-max: 1334px;
-  --measure: 1115px; /* entry column: images, tables, embeds */
-  --measure-intro: 680px;
+  /* Inner pages (blog, projects): 1280 wide with 80 margins at 1440 */
+  --content-max: 1280px;
+  --page-gutter: clamp(20px, 5.56vw, 80px);
   --measure-text: 680px; /* paragraphs: 45 to 75 characters a line */
-
-  --rail-column: clamp(0px, 10.14vw, 146px);
-  --rail-width: 33px;
-  --rail-gap: clamp(16px, 3.96vw, 57px);
 
   /* ---------- Type: Inter, weights 400 / 500 / 600 / 700 ---------- */
   --font-sans: 'Inter Variable', 'Inter', system-ui, sans-serif;
@@ -107,19 +102,12 @@
   --button-radius: var(--radius-md);
   --button-pad: var(--space-24);
   --nav-pad: var(--space-16);
-  --pill-height: 32px; /* static tag */
   --target: 44px; /* smallest clickable size */
+  --stroke: 1.5px; /* outlined pills, cards and arrows */
+  --radius-card: 12px; /* cards, figures, narrator */
 
   /* ---------- Motion ---------- */
   --ease-out: cubic-bezier(0, 0, 0.58, 1);
   --speed: 0.3s;
   --speed-slow: 0.6s;
-}
-
-@media (max-width: 860px) {
-  :root {
-    /* The rail becomes a bar across the top, so its column collapses */
-    --rail-column: 0px;
-    --rail-gap: 0px;
-  }
 }

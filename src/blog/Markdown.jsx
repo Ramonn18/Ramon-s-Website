@@ -1,15 +1,18 @@
+import { memo, use } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
+import { SectionLabel } from './sectionLabel.js'
 
 const BASE = import.meta.env.BASE_URL
 
 const isExternal = (url) => /^([a-z]+:)?\/\//i.test(url) || /^(mailto|tel|data):/i.test(url)
 
-// Relative image/video paths point at public/blog/<entry-slug>/
-function assetUrl(slug, src = '') {
+// Relative image/video paths point at public/<folder>/<slug>/, where `path` is
+// that "<folder>/<slug>"
+function assetUrl(path, src = '') {
   if (!src || isExternal(src) || src.startsWith('#')) return src
   if (src.startsWith('/')) return BASE + src.slice(1)
-  return `${BASE}blog/${slug}/${src}`
+  return `${BASE}${path}/${src}`
 }
 
 function embedFrameSrc(url) {
@@ -23,7 +26,7 @@ function embedFrameSrc(url) {
   return null
 }
 
-function Embed({ slug, url, caption }) {
+function Embed({ path, url, caption }) {
   const frameSrc = embedFrameSrc(url)
   let media
 
@@ -38,7 +41,7 @@ function Embed({ slug, url, caption }) {
       />
     )
   } else if (/\.(mp4|webm|mov)(\?|$)/i.test(url)) {
-    media = <video src={assetUrl(slug, url)} controls playsInline preload="metadata" />
+    media = <video src={assetUrl(path, url)} controls playsInline preload="metadata" />
   } else {
     return (
       <p>
@@ -97,14 +100,53 @@ function remarkSideBySide() {
 
 const textOf = (node) => node?.children?.map((child) => child.value ?? textOf(child)).join('') ?? ''
 
-export default function Markdown({ slug, children }) {
+// Gives every section heading a unique id, for the contents list and narrator
+function rehypeHeadingIds() {
+  return (tree) => {
+    const used = new Map()
+    const visit = (node) => {
+      if (/^h[1-3]$/.test(node.tagName ?? '')) {
+        const base =
+          textOf(node)
+            .toLowerCase()
+            .replace(/[^\p{L}\p{N}]+/gu, '-')
+            .replace(/^-|-$/g, '') || 'section'
+        const count = used.get(base) ?? 0
+        used.set(base, count + 1)
+        node.properties.id = count ? `${base}-${count + 1}` : base
+      }
+      node.children?.forEach(visit)
+    }
+    visit(tree)
+  }
+}
+
+function SectionHeading({ as: Tag, id, children }) {
+  const label = use(SectionLabel)
+  return (
+    <>
+      {label?.(id)}
+      <Tag id={id} tabIndex={-1}>
+        {children}
+      </Tag>
+    </>
+  )
+}
+
+// Memoized: the narrator and contents list hold on to these paragraphs, so they
+// must not be rebuilt when the page around them updates.
+export default memo(function Markdown({ folder = 'blog', slug, children }) {
+  const path = `${folder}/${slug}`
   return (
     <ReactMarkdown
       remarkPlugins={[remarkGfm, remarkSideBySide]}
+      rehypePlugins={[rehypeHeadingIds]}
       skipHtml
       components={{
         // The entry title is the page's only h1
-        h1: ({ node: _node, ...props }) => <h2 {...props} />,
+        h1: ({ id, children: text }) => <SectionHeading as="h2" id={id}>{text}</SectionHeading>,
+        h2: ({ id, children: text }) => <SectionHeading as="h2" id={id}>{text}</SectionHeading>,
+        h3: ({ id, children: text }) => <SectionHeading as="h3" id={id}>{text}</SectionHeading>,
 
         // An image on its own line becomes a figure; its "title" is the caption.
         // The alt text is also printed under the image as "image: …". Screen
@@ -115,7 +157,7 @@ export default function Markdown({ slug, children }) {
             const { src, alt, title } = kids[0].properties
             return (
               <figure className="entry-figure">
-                <img src={assetUrl(slug, src)} alt={alt || ''} loading="lazy" />
+                <img src={assetUrl(path, src)} alt={alt || ''} loading="lazy" />
                 {alt && (
                   <p className="entry-figure__description" aria-hidden="true">
                     image: {alt}
@@ -136,7 +178,7 @@ export default function Markdown({ slug, children }) {
         ),
 
         img: ({ node: _node, src, alt, ...props }) => (
-          <img {...props} src={assetUrl(slug, src)} alt={alt || ''} loading="lazy" />
+          <img {...props} src={assetUrl(path, src)} alt={alt || ''} loading="lazy" />
         ),
 
         a: ({ node: _node, href = '', ...props }) =>
@@ -151,7 +193,7 @@ export default function Markdown({ slug, children }) {
           const code = node.children[0]
           if (code?.properties?.className?.includes('language-embed')) {
             const [url = '', ...caption] = textOf(code).trim().split('\n')
-            return <Embed slug={slug} url={url.trim()} caption={caption.join(' ').trim()} />
+            return <Embed path={path} url={url.trim()} caption={caption.join(' ').trim()} />
           }
           return <pre>{content}</pre>
         },
@@ -160,4 +202,4 @@ export default function Markdown({ slug, children }) {
       {children}
     </ReactMarkdown>
   )
-}
+})

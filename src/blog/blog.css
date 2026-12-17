@@ -1,317 +1,363 @@
 /*
-  Blog index and entry pages. Type, color and spacing come from tokens.css,
-  which follows the Figma "New Style Guide".
+  Blog index and entry pages, from the Figma "Blog Page-2" frames. The entry body
+  styles are shared with the case studies. Tokens: tokens.css, shared: pages.css.
 */
 
-.page {
-  width: 100%;
-  max-width: calc(var(--content-max) + 2 * var(--gutter)); /* 1334 + 2 × 53 */
-  margin: 0 auto;
-  padding: clamp(20px, 2.08vw, 30px) var(--gutter) 0; /* monogram sits at y 30 */
-}
-
-/* ---------- Tag pill (1px outline, 14px Body Small) ---------- */
-.pill {
-  display: inline-flex;
-  align-items: center;
-  height: var(--pill-height);
-  padding: 0 var(--space-12);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-full);
-  font: var(--type-body-small);
-  color: var(--ink);
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
   white-space: nowrap;
 }
 
-.pill--button {
+/* ---------- Index ---------- */
+.blog-index {
+  overflow: hidden; /* the circle runs off the right edge */
+}
+
+.blog-index__hero {
+  max-width: 560px;
+  min-height: clamp(0px, 54vw, 780px);
+  align-content: start;
+  padding-top: clamp(64px, 13.2vw, 190px);
+}
+
+/* Circle at 1117, 175 (540) inside a ring at 1035, 94 (700), at 1440 wide */
+.scene {
+  position: absolute;
+  top: clamp(90px, 12.2vw, 175px);
+  left: calc(50% + clamp(240px, 27.5vw, 397px));
+  width: clamp(380px, 37.5vw, 540px);
+  aspect-ratio: 1;
+}
+
+.scene::before {
+  content: '';
+  position: absolute;
+  inset: -15%;
+  border: 3px solid var(--silver);
+  border-radius: 50%;
+}
+
+.scene__circle {
+  position: relative;
+  display: grid;
+  align-items: center;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--placeholder);
+  color: var(--ink);
+  transition:
+    background-color 0.8s var(--ease-out),
+    color 0.8s var(--ease-out);
+}
+
+.scene__sun {
+  position: absolute;
+  top: 12%;
+  left: 22%;
+  width: 13%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--light-coral);
+  transition:
+    translate 0.9s cubic-bezier(0.5, 0, 0.3, 1),
+    background-color 0.9s var(--ease-out);
+}
+
+.scene__note {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-12);
+  width: 228px;
+  margin-left: 9%;
+  text-align: center;
+}
+
+.scene__note p {
+  margin: 0;
+}
+
+.scene__title {
+  font: var(--type-h5);
+}
+
+.scene__text {
+  font: var(--type-body-small);
+}
+
+.scene__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
   height: var(--target);
   padding: 0 var(--space-16);
-  background: none;
-  cursor: pointer;
-  transition:
-    background-color var(--speed) var(--ease-out),
-    color var(--speed) var(--ease-out);
-}
-
-.pill--button:hover,
-.pill--button[aria-pressed='true'] {
+  border: 0;
+  border-radius: var(--radius-full);
   background: var(--ink);
-  color: var(--white);
+  font: 600 0.875rem / 1.5 var(--font-sans);
+  color: var(--floral-white);
+  cursor: pointer;
 }
 
-.pill--draft {
-  border-style: dashed;
-}
-
-/* ---------- Index: hero ---------- */
-.blog-intro__title {
-  margin: clamp(48px, 6.67vw, 96px) 0 0;
-  font: var(--type-display);
-  letter-spacing: var(--track-display);
-  color: var(--ink);
-}
-
-.blog-intro__lead {
-  max-width: var(--measure-intro);
-  margin: var(--space-16) 0 0;
-  font: var(--type-body-large);
-  color: var(--text-quiet);
-}
-
-.phase-filter {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin: clamp(48px, 5vw, 72px) 0 0;
-}
-
-/* ---------- Index: entry rows ---------- */
-.entry-list {
-  margin: clamp(48px, 5vw, 72px) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.phase-filter + .entry-list {
-  margin-top: clamp(32px, 2.78vw, 40px);
-}
-
-.entry-row {
-  display: grid;
-  grid-template-columns: 73px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0; /* the 73 column already spans number → text (x 0 → 73) */
-  min-height: 139px;
-  padding: var(--space-24) 0;
-  border-bottom: 1px solid var(--line-quiet);
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.entry-row__number {
-  align-self: start;
-  font: var(--type-body);
-  color: var(--text-quiet);
-}
-
-.entry-row__main {
-  display: grid;
-}
-
-.entry-row__date {
-  font: var(--type-body-small);
-  color: var(--text-quiet);
-}
-
-.entry-row__title {
-  font: var(--type-h3);
-  letter-spacing: var(--track-h3);
-  text-wrap: balance;
-}
-
-/* Hidden until hover, then it opens and pushes the date and title upward —
-   the 36px shift Figma draws between the row's Default and hover variants. */
-.entry-row__summary {
-  display: grid;
-  grid-template-rows: 1fr;
-  overflow: hidden;
-}
-
-.entry-row__summary > span {
-  min-height: 0;
-  max-width: var(--measure-text);
-  padding-top: clamp(6px, 0.76vw, 11px); /* 82 − 71 */
-  font: var(--type-body);
-  color: var(--text-quiet);
-}
-
-.entry-row__tags {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: var(--space-8);
-  padding-left: 40px; /* keeps a long title clear of the pills */
-}
-
-@media (hover: hover) {
-  .entry-row__summary {
-    grid-template-rows: 0fr;
-    transition: grid-template-rows var(--speed-slow) var(--ease-out);
-  }
-
-  .entry-row__summary > span,
-  .entry-row__tags {
-    opacity: 0;
-    transition: opacity var(--speed-slow) var(--ease-out);
-  }
-
-  .entry-row:hover .entry-row__summary,
-  .entry-row:focus-visible .entry-row__summary {
-    grid-template-rows: 1fr;
-  }
-
-  .entry-row:hover .entry-row__summary > span,
-  .entry-row:focus-visible .entry-row__summary > span,
-  .entry-row:hover .entry-row__tags,
-  .entry-row:focus-visible .entry-row__tags {
-    opacity: 1;
-  }
-}
-
-.blog-empty {
-  margin: 56px 0 0;
-  font: var(--type-body);
-}
-
-/* ---------- Links ---------- */
-.text-link {
-  display: inline-flex;
-  min-height: var(--target);
-  align-items: center;
-  gap: 10px;
-  font: var(--type-body);
-  color: var(--link);
+.scene__toggle:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 
-.text-link:hover {
-  color: var(--link-hover);
-  text-underline-offset: 4px;
+.scene[data-night] .scene__circle {
+  background: var(--midnight);
+  color: var(--floral-white);
 }
 
-.arrow-icon {
-  flex: none;
+.scene[data-night] .scene__sun {
+  translate: 0 700%;
 }
 
-.arrow-icon--right {
-  rotate: 180deg;
+.scene[data-night] .scene__toggle {
+  background: var(--floral-white);
+  color: var(--midnight);
 }
 
-/* ---------- Entry page ---------- */
-/* Rail column (146 = 199 − 53), then the 1115 text column */
-/* Explicit rows (meta, header, body) so the rail can span from the header to
-   the end of the article — `-1` only resolves against the explicit grid. */
-.entry {
+.scene[data-night] .scene__toggle:focus-visible {
+  outline-color: var(--floral-white);
+}
+
+/* ---------- Index: entries by year ---------- */
+.years {
   display: grid;
-  grid-template-columns: var(--rail-column) minmax(0, var(--measure));
-  grid-template-rows: auto auto auto;
-  margin-top: clamp(40px, 5.49vw, 79px); /* 161 − 82 */
+  gap: 72px;
 }
 
-.entry__back {
-  grid-row: 1;
-  grid-column: 1;
-  align-self: start;
-  margin-left: clamp(0px, 1.39vw, 20px); /* x 73 − 53 */
-  white-space: nowrap;
+.year {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
 }
 
-/* Placed explicitly: with row 1 holding only the back link, auto-placement
-   would pull the header into the spare column-2 cell beside it. */
-.entry__header {
-  grid-row: 2;
-  grid-column: 2;
-}
-
-.entry__body {
-  grid-row: 3;
-  grid-column: 2;
-}
-
-.entry__title {
-  margin: clamp(24px, 3.06vw, 44px) 0 0; /* 219 − 175, below the back link */
+.year__title {
+  margin: 0;
   font: var(--type-h1);
   letter-spacing: var(--track-display);
-  text-wrap: balance;
 }
 
-.entry__tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: clamp(16px, 1.94vw, 28px); /* 387 − 359 */
-}
-
-.entry__summary {
-  margin: clamp(32px, 5.49vw, 79px) 0 0; /* 496 − 417 */
-  max-width: var(--measure-text);
-  font: var(--type-body-large);
+.year__count {
+  margin: var(--space-4) 0 0;
+  font: var(--type-body-small);
   color: var(--text-quiet);
 }
 
-/* ---------- Reading rail (Figma "Frame 7": 33 × 700 at x 109) ---------- */
-.reading-progress {
-  grid-row: 2 / -1;
-  grid-column: 1;
-  position: sticky;
-  top: clamp(24px, 8vh, 100px);
-  align-self: start;
-  justify-self: end;
+.year__entries {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entry-row {
   display: grid;
-  grid-template-rows: auto 1fr auto;
-  justify-items: center;
-  gap: 16px;
-  width: var(--rail-width); /* 33 */
-  height: min(700px, calc(100svh - 200px));
-  margin-top: clamp(0px, 5.49vw, 79px); /* starts at y 270, beside the title */
-  margin-right: var(--rail-gap); /* 57 clear of the text column */
-  font: var(--type-body-small); /* "Start" / "End" at 14px */
-  color: var(--line);
+  gap: var(--space-8);
+  padding: var(--space-24) 0;
+  border-bottom: 1px solid var(--silver);
+  color: var(--ink);
+  text-decoration: none;
 }
 
-/* 1px track, 2px progress — the design separates them by weight, not tint */
-.reading-progress__rail {
-  position: relative;
-  width: 1px;
-  background: var(--line);
+.entry-row__title {
+  justify-self: start;
+  font: var(--type-h4);
+  letter-spacing: var(--track-h4);
+  text-decoration: underline transparent 2px;
+  text-underline-offset: 5px;
+  text-wrap: balance;
+  transition:
+    color var(--speed) var(--ease-out),
+    text-decoration-color var(--speed) var(--ease-out);
 }
 
-.reading-progress__fill {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: -0.5px;
-  width: 2px;
-  background: var(--line);
-  transform-origin: top;
+.entry-row:hover .entry-row__title,
+.entry-row:focus-visible .entry-row__title {
+  color: var(--crimson-deep);
+  text-decoration-color: currentColor;
 }
 
-/* 17px ticks, centered on the track, at each section heading */
-.reading-progress__tick {
-  position: absolute;
-  left: -8px;
-  width: 17px;
-  height: 1px;
-  background: var(--line);
+.entry-row__summary {
+  max-width: 860px;
+  font: var(--type-body);
+  color: var(--text-quiet);
 }
 
-/* Where you are now: the 2px cap that closes the progress line */
-.reading-progress__marker {
-  position: absolute;
-  left: -8px;
-  width: 17px;
+.entry-row__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-12);
+  min-height: 24px;
+  font: var(--type-body-small);
+  color: var(--text-quiet);
+}
+
+.entry-row__topic {
+  font-weight: 600;
+  color: var(--crimson-deep);
+}
+
+/* ---------- Entry page ---------- */
+/* Contents in the left 360, text from 440 (80 + 360) at 1440 wide */
+.entry {
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+}
+
+.entry__header {
+  grid-column: 2;
+  display: grid;
+  align-content: start;
+  gap: var(--space-24);
+  max-width: 800px;
+  /* Fills the first screen, so the story starts with the scroll */
+  min-height: calc(100svh - 72px);
+  padding-top: clamp(64px, 10.2vw, 147px);
+  padding-bottom: 150px;
+}
+
+.entry__header .page-lead {
+  max-width: 600px;
+}
+
+.entry__byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) 0.4em;
+  margin: 0;
+  font: var(--type-body);
+  color: var(--text-quiet);
+}
+
+.entry__byline strong {
+  font-weight: 400;
+  color: var(--ink);
+}
+
+.entry__byline .tag {
+  margin-left: var(--space-8);
+}
+
+.entry__scroll {
+  align-self: end;
+  margin-top: var(--space-24);
+}
+
+.entry__cover {
+  grid-column: 1 / -1;
+}
+
+.entry > .entry__body {
+  grid-column: 2;
+}
+
+/* ---------- Contents: a dash per part, longer and Crimson for the current one ---------- */
+.contents {
+  grid-row: 1 / span 3;
+  grid-column: 1;
+  align-self: stretch;
+  margin-left: -32px;
+  pointer-events: none;
+}
+
+.contents ol {
+  position: sticky;
+  top: max(96px, 33svh);
+  display: grid;
+  width: 220px;
+  margin: 287px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contents__link {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  column-gap: 14px;
+  align-items: center;
+  min-height: 39px;
+  font: var(--type-body-small);
+  color: var(--text-quiet);
+  text-decoration: none;
+  pointer-events: auto;
+}
+
+.contents__link::before {
+  content: '';
+  justify-self: end;
+  width: 28px;
   height: 2px;
-  margin-top: -1px;
-  background: var(--line);
+  background: var(--gray);
+  transition:
+    width var(--speed) var(--ease-out),
+    background-color var(--speed) var(--ease-out);
 }
 
-/* Narrow screens: a bar across the top of the window instead */
-.reading-progress-bar {
-  display: none;
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 10;
-  height: 2px;
-  background: var(--ink);
-  transform-origin: left;
+.contents__link:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.contents__link[aria-current] {
+  color: var(--ink);
+}
+
+.contents__link[aria-current]::before {
+  width: 48px;
+  background: var(--crimson-deep);
+}
+
+/* ---------- Section label above a heading ---------- */
+.section-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  margin-top: clamp(48px, 5vw, 72px);
+}
+
+.listen {
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: var(--type-body-small);
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.listen:hover {
+  color: var(--link-hover);
+  text-decoration-thickness: 2px;
+}
+
+.entry__body .section-label + :is(h2, h3) {
+  margin-top: var(--space-16);
+}
+
+/* ---------- The paragraph being read: White card, Crimson bar ---------- */
+/* Drawn with shadows, so nothing on the page moves */
+[data-reading] {
+  background: var(--white);
+  box-shadow:
+    -16px 0 0 var(--white),
+    -19px 0 0 var(--crimson-deep),
+    0 0 0 12px var(--white);
 }
 
 /* ---------- Entry body ---------- */
 .entry__body {
-  margin-top: clamp(40px, 5.56vw, 80px);
+  margin-top: clamp(40px, 4.4vw, 64px);
   font: var(--type-body-large);
 }
 
@@ -333,15 +379,19 @@
 }
 
 .entry__body h2 {
-  margin: clamp(40px, 4.44vw, 64px) 0 15px; /* 695 − 680 */
-  font: var(--type-h3);
-  letter-spacing: var(--track-h3);
+  margin: clamp(40px, 4.44vw, 64px) 0 var(--space-24);
+  font: var(--type-h2);
+  letter-spacing: var(--track-h2);
+  text-wrap: balance;
+  scroll-margin-top: 96px;
 }
 
 .entry__body h3,
 .entry__body h4 {
   margin: clamp(28px, 2.78vw, 40px) 0 12px;
-  font: var(--type-h5);
+  font: var(--type-h4);
+  letter-spacing: var(--track-h4);
+  scroll-margin-top: 96px;
 }
 
 .entry__body ul,
@@ -370,9 +420,10 @@
 }
 
 .entry__body blockquote {
-  padding-left: 20px;
-  border-left: 2px solid var(--accent);
-  font-weight: 600;
+  padding-left: 24px;
+  border-left: 3px solid var(--accent);
+  font: var(--type-h3);
+  letter-spacing: var(--track-h3);
 }
 
 .entry__body hr {
@@ -400,7 +451,7 @@
 .entry__body .table-scroll {
   width: max-content;
   min-width: 100%;
-  max-width: calc(100vw - 2 * var(--gutter) - var(--rail-column));
+  max-width: 100%;
   margin: 40px 0;
   overflow-x: auto;
   border-top: 1px solid var(--line);
@@ -439,7 +490,6 @@
   border-bottom: 0;
 }
 
-/* Figures: the placeholder block in Figma is a #D9D9D9 rectangle */
 .entry-figure {
   margin: 40px 0;
 }
@@ -449,22 +499,21 @@
   display: block;
   width: 100%;
   height: auto;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card);
   background: var(--placeholder);
 }
 
-/* Image beside a paragraph: Figma's child page pairs a 438px image with 584px
-   of text (1115 − 438 − 584 = 93 gap). "←" in the Markdown puts the image left. */
+/* Image beside a paragraph. "←" in the Markdown puts the image left. */
 .entry-split {
   display: grid;
-  grid-template-columns: minmax(0, 438fr) minmax(0, 584fr);
-  gap: clamp(24px, 6.46vw, 93px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-24);
   align-items: start;
   margin: 40px 0;
 }
 
 .entry-split--right {
-  grid-template-columns: minmax(0, 584fr) minmax(0, 438fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 }
 
 .entry-split--right > .entry-figure {
@@ -480,7 +529,7 @@
   aspect-ratio: 16 / 9;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-card);
 }
 
 .entry-embed iframe,
@@ -532,88 +581,231 @@
     var(--ink);
 }
 
-/* ---------- Previous / next ---------- */
-.entry-pager {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 40px;
-  margin-top: clamp(64px, 8.33vw, 120px);
-  padding-top: 32px;
-  border-top: 1px solid var(--line);
+/* ---------- Narrator ---------- */
+.player {
+  position: fixed;
+  bottom: clamp(12px, 2.7vh, 24px);
+  left: 50%;
+  z-index: 10;
+  width: min(782px, 100vw - 24px);
+  border: 1px solid var(--silver);
+  border-radius: var(--radius-card);
+  background: var(--white);
+  box-shadow: 0 8px 24px rgb(12 21 38 / 0.12);
+  translate: -50% 0;
 }
 
-.entry-pager__link {
+.player__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: 10px 14px 10px 10px;
+}
+
+.player button {
+  cursor: pointer;
+}
+
+.player__play {
   display: grid;
-  gap: 12px;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--crimson-deep);
+  color: var(--white);
+}
+
+.player__play:hover {
+  background: var(--crimson-dark);
+}
+
+.player__play:active {
+  background: var(--crimson-pressed);
+}
+
+.player__now {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* long titles shorten with … */
+  flex: 1;
+  min-width: 0;
+  margin-left: var(--space-8);
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--ink);
-  text-decoration: none;
+  text-align: left;
 }
 
-.entry-pager__link--next {
-  justify-items: end;
-  text-align: right;
+.player__label {
+  overflow: hidden;
+  font: var(--type-caption);
+  color: var(--text-quiet);
+  text-overflow: ellipsis;
+  white-space: pre;
 }
 
-.entry-pager__label {
-  display: inline-flex;
+.player__title {
+  display: flex;
   align-items: center;
   gap: 10px;
+  font: var(--type-h6);
+}
+
+.player__title > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.player__title svg {
+  flex: none;
+}
+
+.player__time {
+  flex: none;
   font: var(--type-body-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-quiet);
 }
 
-.entry-pager__title {
-  font: var(--type-h5);
+.player__option {
+  flex: none;
+  min-width: var(--target);
+  height: var(--target);
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  font: 600 0.875rem / 1.5 var(--font-sans);
+  color: var(--ink);
 }
 
-.entry-pager__link:hover .entry-pager__title {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+.player__option:hover,
+.player__option[aria-expanded='true'] {
+  background: var(--placeholder);
 }
 
-.entry-missing {
-  display: grid;
-  justify-items: start;
-  gap: 24px;
-  margin-top: clamp(40px, 5.49vw, 79px);
+.player__progress {
+  display: flex;
+  gap: 4px;
+  padding: 0 16px 10px;
+}
+
+.player__progress span {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--silver);
+}
+
+.player__progress span[data-read] {
+  background: var(--crimson-deep);
+}
+
+.player__panel {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  left: 0;
+  max-height: min(380px, 60svh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: var(--space-8);
+  border: 1px solid var(--silver);
+  border-radius: var(--radius-card);
+  background: var(--white);
+  box-shadow: 0 8px 24px rgb(12 21 38 / 0.12);
+  list-style: none;
+}
+
+.player__part {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  width: 100%;
+  min-height: var(--target);
+  padding: var(--space-8) var(--space-12);
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  font: var(--type-body);
+  color: var(--ink);
+  text-align: left;
+}
+
+.player__part:hover,
+.player__part[aria-current] {
+  background: var(--placeholder);
+}
+
+.player__part[aria-current] {
+  font-weight: 600;
+}
+
+.player__transcript {
+  padding: var(--space-16) var(--space-24);
   font: var(--type-body);
 }
 
-/* ---------- Footer (copyright, centered at y 1101) ---------- */
-.site-footer {
-  margin-top: clamp(64px, 8.33vw, 120px);
-  padding-bottom: clamp(40px, 3.9vw, 56px);
-  font: var(--type-body-small);
+.player__transcript p {
+  margin: 0 0 var(--space-12);
+  color: var(--text-quiet);
+}
+
+.player__transcript [data-current] {
+  font-weight: 600;
   color: var(--ink);
-  text-align: center;
+}
+
+/* Room for the narrator, so it never covers the footer */
+.sheet:has(> .player) .site-footer {
+  padding-bottom: 132px;
 }
 
 /* ---------- Responsive ---------- */
+/* The circle leaves the side and sits under the intro */
 @media (max-width: 1000px) {
+  .scene {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: min(340px, 78vw);
+    margin: 72px auto 24px;
+  }
+
+  .scene__note {
+    margin-inline: auto;
+  }
+
+  .blog-index__hero {
+    min-height: 0;
+  }
+
+  .years {
+    margin-top: var(--space-64);
+  }
+
+  .year {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+
   .entry {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .entry__back {
-    grid-column: 1;
-    margin-left: 0;
-    margin-bottom: 32px;
-  }
-
-  .entry__header,
-  .entry__body {
-    grid-column: 1;
-  }
-
-  .reading-progress {
+  /* The narrator's Parts list does the same job */
+  .contents {
     display: none;
   }
 
-  .reading-progress-bar {
-    display: block;
-  }
-
-  .entry__body .table-scroll {
-    max-width: calc(100vw - 2 * var(--gutter));
+  .entry__header,
+  .entry > .entry__body {
+    grid-column: 1;
   }
 
   /* Small tables wrap to fit the screen */
@@ -637,7 +829,21 @@
   }
 }
 
-@media (max-width: 860px) {
+@media (max-width: 720px) {
+  .year {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .year__header {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-12);
+  }
+
+  .entry__header {
+    min-height: calc(100svh - 200px);
+  }
+
   /* Too narrow for two columns: the image sits above its paragraph */
   .entry-split,
   .entry-split--right {
@@ -649,46 +855,22 @@
     order: 0;
   }
 
-  .entry-row {
-    grid-template-columns: 48px minmax(0, 1fr);
-    gap: 0 16px;
-    padding: 28px 0;
+  .player__time,
+  .player__hint,
+  .player__option--parts {
+    display: none;
   }
 
-  /* Stacked rows have no room for a hover reveal, so the summary and tags
-     stay open — otherwise they hold space while invisible. */
-  .entry-row__summary {
-    grid-template-rows: 1fr;
-  }
-
-  .entry-row__summary > span,
-  .entry-row__tags {
-    opacity: 1;
-  }
-
-  .entry-row__tags {
-    grid-column: 2;
-    justify-content: flex-start;
-    margin-top: 16px;
-    padding-left: 0;
-  }
-
-  .entry-pager {
-    grid-template-columns: 1fr;
-  }
-
-  .entry-pager__link--next {
-    justify-items: start;
-    text-align: left;
+  .player__bar {
+    gap: var(--space-4);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .entry-row__summary,
-  .entry-row__summary > span,
-  .entry-row__tags,
-  .pill--button,
-  .nav__link {
+  .entry-row__title,
+  .contents__link::before,
+  .scene__circle,
+  .scene__sun {
     transition: none;
   }
 }

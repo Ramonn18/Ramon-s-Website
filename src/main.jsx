@@ -13,6 +13,8 @@ import ScrollToTop from './ScrollToTop.jsx'
 // never renders any of it, so it loads on demand instead of in the main bundle.
 const BlogIndex = lazy(() => import('./blog/BlogIndex.jsx'))
 const BlogPost = lazy(() => import('./blog/BlogPost.jsx'))
+const ProjectsPage = lazy(() => import('./work/ProjectsPage.jsx'))
+const ProjectPage = lazy(() => import('./work/ProjectPage.jsx'))
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -24,6 +26,8 @@ createRoot(document.getElementById('root')).render(
           <Route path="/" element={<App />} />
           <Route path="/blog" element={<BlogIndex />} />
           <Route path="/blog/:slug" element={<BlogPost />} />
+          <Route path="/projects" element={<ProjectsPage />} />
+          <Route path="/projects/:slug" element={<ProjectPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>

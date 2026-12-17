@@ -3,13 +3,12 @@ import path from 'node:path'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-// Blog entries (src/posts/*.md) as the `virtual:blog-posts` module.
+// A folder of Markdown files as a virtual module: { 'file.md': 'raw text' }.
 // Production builds leave drafts out entirely, so their text never ships to the
-// live site; the dev server includes them and reloads when an entry changes.
-function blogPosts() {
-  const moduleId = 'virtual:blog-posts'
+// live site; the dev server includes them and reloads when a file changes.
+function markdownFolder(moduleId, folder) {
   const resolvedId = `\0${moduleId}`
-  const postsDir = path.resolve('src/posts')
+  const dir = path.resolve(folder)
   let includeDrafts = true
 
   const isDraft = (raw) => {
@@ -18,7 +17,7 @@ function blogPosts() {
   }
 
   return {
-    name: 'blog-posts',
+    name: `markdown-folder:${moduleId}`,
     configResolved(config) {
       includeDrafts = config.command === 'serve'
     },
@@ -26,10 +25,10 @@ function blogPosts() {
     load(id) {
       if (id !== resolvedId) return null
       const entries = fs
-        .readdirSync(postsDir)
+        .readdirSync(dir)
         .filter((file) => file.endsWith('.md'))
         .map((file) => {
-          const fullPath = path.join(postsDir, file)
+          const fullPath = path.join(dir, file)
           this.addWatchFile(fullPath)
           return [file, fs.readFileSync(fullPath, 'utf8')]
         })
@@ -38,12 +37,12 @@ function blogPosts() {
     },
     configureServer(server) {
       const reload = (file) => {
-        if (!file.startsWith(postsDir) || !file.endsWith('.md')) return
+        if (!file.startsWith(dir) || !file.endsWith('.md')) return
         const mod = server.moduleGraph.getModuleById(resolvedId)
         if (mod) server.moduleGraph.invalidateModule(mod)
         server.ws.send({ type: 'full-reload' })
       }
-      server.watcher.add(postsDir)
+      server.watcher.add(dir)
       server.watcher.on('add', reload)
       server.watcher.on('change', reload)
       server.watcher.on('unlink', reload)
@@ -54,5 +53,9 @@ function blogPosts() {
 // https://vite.dev/config/
 // Hosted on Netlify at the domain root; routing fallback lives in netlify.toml
 export default defineConfig({
-  plugins: [react(), blogPosts()],
+  plugins: [
+    react(),
+    markdownFolder('virtual:blog-posts', 'src/posts'),
+    markdownFolder('virtual:projects', 'src/projects'),
+  ],
 })

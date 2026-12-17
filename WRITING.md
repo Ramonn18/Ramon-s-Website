@@ -20,14 +20,18 @@ draft: true
 | Field | What it does |
 |---|---|
 | `title` | The entry's headline |
-| `date` | `YEAR-MONTH-DAY`. Entries are numbered in date order (01, 02, 03…) |
-| `phase` | `Research`, `Concept`, `Prototype` or `Critique` (any other word also works and gets its own filter) |
+| `date` | `YEAR-MONTH-DAY`. Entries are numbered in date order (001, 002, 003…) and grouped by year |
+| `topic` | Optional. The first word of the crimson label, e.g. `Food`. Without it, the entry says `Thesis` |
+| `phase` | The second word of that label: `Research`, `Concept`, `Prototype`, `Critique` or anything else |
 | `summary` | One or two sentences shown in the entry list |
+| `cover` | Optional. A large image at the top: the file name of an image in the entry's `public/blog/` folder. `placeholder` shows a gray block |
+| `coverAlt` | Describes the cover image for screen readers |
+| `project` | Optional. Links the entry to a project: the project's file name, e.g. `apair` |
 | `draft` | `true` shows it only on your computer; `false` publishes it |
 
 ## 2. Write
 
-Everything under the top block is normal Markdown:
+Everything under the top block is normal Markdown. Each heading (`##` or `###`) becomes a part in the contents list and the narrator:
 
 ```md
 ## A section heading
@@ -102,3 +106,21 @@ Put the document in a folder inside `blog-inbox/` together with its images and s
 
 - Preview while writing: `npm run dev`, then open http://localhost:5173/blog
 - Publish: set `draft: false`, commit, and push to GitHub. Netlify rebuilds the live site automatically in about a minute.
+
+# Adding projects
+
+Each project on the UX/UI projects page is one Markdown file in `src/projects/`. The file name becomes the web address: `src/projects/apair.md` → `/projects/apair`.
+
+| Field | What it does |
+|---|---|
+| `title` | The project's name |
+| `order` | Its place in the list: 1 is first |
+| `category` | The filter it belongs to: `UX/UI`, `Product`, `Research` or a new one |
+| `tags` | The small line above the title, e.g. `UX/UI · Mobile app` |
+| `years` | `2025` or `2026 – 27` |
+| `summary` | One sentence shown in the list and at the top of the case study |
+| `cover` | The image in the hover preview and at the top of the case study: a file name in `public/projects/<file name>/`. Leave it empty for a gray block |
+| `coverAlt` | Describes the cover image for screen readers |
+| `draft` | `true` shows it only on your computer; `false` publishes it |
+
+Write the case study under the top block, the same way as a blog entry. Its images go in `public/projects/<file name>/`.

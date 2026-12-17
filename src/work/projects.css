@@ -1,0 +1,274 @@
+/* UX/UI projects: the list, its hover preview and cursor, and the case study.
+   Figma: "Projects — 1 Default", "2 Hover a project", "3 Cursor & interaction". */
+
+.project-filters {
+  justify-content: flex-end;
+  margin-top: 52px;
+}
+
+.project-list {
+  margin: 64px 0 0;
+  padding: 0;
+  border-top: 2px solid var(--ink);
+  list-style: none;
+}
+
+.project-row {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 760px) minmax(96px, 1fr) 56px;
+  align-items: center;
+  column-gap: 0;
+  padding: 36px 88px 36px 0;
+  border-bottom: 2px solid var(--ink);
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    background-color var(--speed) var(--ease-out),
+    padding var(--speed) var(--ease-out);
+}
+
+.project-row__number {
+  font: var(--type-h5);
+  color: var(--text-quiet);
+}
+
+.project-row__text {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.project-row__title {
+  justify-self: start;
+  font: var(--type-h2);
+  letter-spacing: var(--track-h2);
+  text-decoration: underline transparent 3px;
+  text-underline-offset: 6px;
+  transition:
+    color var(--speed) var(--ease-out),
+    text-decoration-color var(--speed) var(--ease-out);
+}
+
+.project-row__summary {
+  max-width: 620px;
+  font: var(--type-body);
+  color: var(--text-quiet);
+}
+
+.project-row__years {
+  padding-left: 40px;
+  font: var(--type-body);
+  color: var(--text-quiet);
+}
+
+.project-row__arrow {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: var(--stroke) solid var(--ink);
+  border-radius: 50%;
+  font: var(--type-h5);
+  transition:
+    background-color var(--speed) var(--ease-out),
+    color var(--speed) var(--ease-out);
+}
+
+/* Keyboard focus gets the same look, plus the focus ring */
+.project-row:hover,
+.project-row:focus-visible {
+  padding-right: 64px;
+  padding-left: 24px;
+  background: var(--white);
+}
+
+.project-row:hover .project-row__title,
+.project-row:focus-visible .project-row__title {
+  color: var(--crimson-deep);
+  text-decoration-color: currentColor;
+}
+
+.project-row:hover .project-row__arrow,
+.project-row:focus-visible .project-row__arrow {
+  background: var(--ink);
+  color: var(--floral-white);
+}
+
+/* ---------- Cursor and preview (mouse only) ---------- */
+[data-custom-cursor],
+[data-custom-cursor] :is(a, button) {
+  cursor: none;
+}
+
+.project-cursor {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cursor-follow {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.cursor {
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--ink);
+  translate: -50% -50%;
+  font: 600 0.875rem / 1.5 var(--font-sans);
+  color: var(--floral-white);
+  transition: background-color 0.16s var(--ease-out);
+}
+
+/* A ring keeps the link underneath readable */
+.cursor[data-shape='ring'] {
+  background: transparent;
+}
+
+.preview-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--white);
+  box-shadow: 0 12px 32px rgb(12 21 38 / 0.18);
+}
+
+.preview-card__image {
+  height: 280px;
+  border-radius: 0;
+}
+
+.preview-card__image.media--empty,
+.preview-fill .media--empty {
+  background: var(--silver);
+  color: var(--ink);
+}
+
+.preview-card__caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  height: 50px;
+  padding: 0 var(--space-16);
+  font: var(--type-body-small);
+}
+
+.preview-card__caption > :first-child {
+  font-weight: 600;
+}
+
+.preview-fill {
+  position: absolute;
+  overflow: hidden;
+}
+
+.preview-fill__image {
+  height: 100%;
+  border-radius: 0;
+}
+
+/* ---------- Case study ---------- */
+.project__cover {
+  margin-top: clamp(32px, 3.3vw, 48px);
+}
+
+.project__columns {
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  margin-top: clamp(48px, 5.6vw, 80px);
+}
+
+.project__facts {
+  display: grid;
+  align-content: start;
+  gap: var(--space-24);
+  margin: 16px 0 0;
+}
+
+.project__facts dd {
+  margin: var(--space-4) 0 0;
+  font: var(--type-body);
+}
+
+.project__header {
+  display: grid;
+  gap: var(--space-24);
+  max-width: var(--measure-text);
+}
+
+@media (max-width: 1000px) {
+  .project__columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-32);
+  }
+
+  .project__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-16) var(--space-48);
+    order: 2;
+    margin: 0;
+  }
+
+  .project__main {
+    display: contents;
+  }
+
+  .project__main > .entry__body {
+    order: 3;
+    margin-top: var(--space-16);
+  }
+}
+
+@media (max-width: 860px) {
+  .project-filters {
+    justify-content: flex-start;
+    margin-top: var(--space-32);
+  }
+
+  .project-list {
+    margin-top: var(--space-32);
+  }
+
+  /* Number and year on one line, the text under them, the arrow at the end */
+  .project-row,
+  .project-row:hover,
+  .project-row:focus-visible {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-12) var(--space-16);
+    padding: 28px 0;
+  }
+
+  .project-row__years {
+    grid-row: 1;
+    grid-column: 2;
+    justify-self: end;
+    padding: 0;
+  }
+
+  .project-row__text {
+    grid-column: 1 / -1;
+  }
+
+  .project-row__arrow {
+    grid-column: 2;
+    justify-self: end;
+    width: var(--target);
+    height: var(--target);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-row,
+  .project-row * {
+    transition: none;
+  }
+}

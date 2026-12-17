@@ -1,117 +1,88 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { motion, useScroll, useTransform } from 'motion/react'
-import SheetMarks from '../SheetMarks.jsx'
-import SiteHeader from '../SiteHeader.jsx'
+import PagerCards from '../PagerCards.jsx'
+import Placeholder from '../Placeholder.jsx'
 import SiteFooter from '../SiteFooter.jsx'
+import SiteHeader from '../SiteHeader.jsx'
+import { getProject } from '../work/projects.js'
 import Markdown from './Markdown.jsx'
+import NarratorPlayer from './NarratorPlayer.jsx'
+import { canNarrate, readArticle, useNarrator } from './narration.js'
 import { formatDate, getPost, posts } from './posts.js'
+import { SectionLabel } from './sectionLabel.js'
+import '../pages.css'
 import './blog.css'
 
-// Progress starts when the article reaches this far from the top of the window
-const READING_START_OFFSET = 140
+const two = (number) => String(number).padStart(2, '0')
 
-// Figma draws this as a 21px line with an ARROW_LINES cap — an open V head.
-// `length` stretches the shaft without changing the head.
-function ArrowIcon({ direction = 'left', length = 16 }) {
-  return (
-    <svg
-      className={`arrow-icon arrow-icon--${direction}`}
-      width={length}
-      height="10"
-      viewBox={`0 0 ${length} 10`}
-      aria-hidden="true"
-    >
-      <path
-        d={`M${length - 1} 5H1M5 1L1 5l4 4`}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1"
-      />
-    </svg>
-  )
+const scrollBehavior = () =>
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+
+// The section at the top third of the window: the last heading to pass it
+function useSectionInView(parts) {
+  const [current, setCurrent] = useState(0)
+  useEffect(() => {
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const line = window.innerHeight / 3
+      const passed = parts.filter((part, index) => {
+        if (index === 0) return true
+        const heading = document.getElementById(part.id)
+        return heading && heading.getBoundingClientRect().top <= line
+      })
+      // A short last section may never reach the line, so the page's end counts
+      const atEnd =
+        window.scrollY > 0 &&
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2
+      setCurrent(atEnd ? parts.length - 1 : Math.max(0, passed.length - 1))
+    }
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
+  }, [parts])
+  return current
 }
 
-// Start → End rail beside the entry: a 1px track that a 2px line fills as you
-// read, with a 17px tick at each section heading. Becomes a top bar on phones.
-function ReadingProgress({ articleRef }) {
-  const { scrollYProgress } = useScroll({
-    target: articleRef,
-    offset: [`start ${READING_START_OFFSET}px`, 'end end'],
-  })
-  const markerTop = useTransform(scrollYProgress, (value) => `${value * 100}%`)
-  const [ticks, setTicks] = useState([])
-
-  // Where each heading sits along the rail, in the same 0–1 range as the scroll
-  useEffect(() => {
-    const article = articleRef.current
-    if (!article) return
-
-    const measure = () => {
-      const articleTop = article.getBoundingClientRect().top + window.scrollY
-      const range = Math.max(1, article.offsetHeight - window.innerHeight + READING_START_OFFSET)
-      const headings = article.querySelectorAll('.entry__body h2, .entry__body h3')
-      setTicks(
-        [...headings].map((heading, index) => ({
-          id: index,
-          at: Math.min(
-            1,
-            Math.max(
-              0,
-              (heading.getBoundingClientRect().top + window.scrollY - articleTop) / range,
-            ),
-          ),
-        })),
-      )
-    }
-
-    measure()
-    const observer = new ResizeObserver(measure)
-    observer.observe(article)
-    window.addEventListener('resize', measure)
-    return () => {
-      observer.disconnect()
-      window.removeEventListener('resize', measure)
-    }
-  }, [articleRef])
-
+function Contents({ parts, current, onSelect }) {
   return (
-    <>
-      <div className="reading-progress" aria-hidden="true">
-        <span className="reading-progress__label">Start</span>
-        <div className="reading-progress__rail">
-          <motion.span className="reading-progress__fill" style={{ scaleY: scrollYProgress }} />
-          {ticks.map((tick) => (
-            <span
-              key={tick.id}
-              className="reading-progress__tick"
-              style={{ top: `${tick.at * 100}%` }}
-            />
-          ))}
-          <motion.span className="reading-progress__marker" style={{ top: markerTop }} />
-        </div>
-        <span className="reading-progress__label">End</span>
-      </div>
-      <motion.div
-        className="reading-progress-bar"
-        style={{ scaleX: scrollYProgress }}
-        aria-hidden="true"
-      />
-    </>
+    <nav className="contents" aria-label="In this entry">
+      <ol>
+        {parts.map((part, index) => (
+          <li key={part.id}>
+            <a
+              className="contents__link"
+              href={`#${part.id}`}
+              aria-current={index === current ? 'location' : undefined}
+              onClick={(event) => onSelect(event, part)}
+            >
+              {part.title}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
   )
 }
 
 function NotFound() {
   return (
     <div className="sheet">
-      <SheetMarks detail="Not found" />
       <div className="page">
         <SiteHeader />
-        <main className="entry-missing">
-          <h1 className="entry__title">Entry not found</h1>
+        <main className="missing">
+          <h1 className="page-title">Entry not found</h1>
           <p>This entry doesn&apos;t exist, or it hasn&apos;t been published yet.</p>
-          <Link className="text-link" to="/blog">
-            <ArrowIcon length={21} /> All entries
+          <Link className="link" to="/blog">
+            ← All entries
           </Link>
         </main>
         <SiteFooter />
@@ -120,81 +91,184 @@ function NotFound() {
   )
 }
 
-export default function BlogPost() {
-  const { slug } = useParams()
-  const post = getPost(slug)
-  const articleRef = useRef(null)
+const NOTHING = { parts: [{ id: 'start', title: 'Start', first: 0 }], blocks: [] }
+const card = (post, label) => post && { to: `/blog/${post.slug}`, label, title: post.title }
+
+function Entry({ post }) {
+  const header = useRef(null)
+  const body = useRef(null)
+  const [{ parts, blocks }, setArticle] = useState(NOTHING)
+  const narrator = useNarrator(blocks)
+  const { status, position, playFrom } = narrator
+  const inView = useSectionInView(parts)
+  const narrating = position !== null
+  const current = narrating ? blocks[position.block].part : inView
+  const reading = narrating ? blocks[position.block].element : null
+  // The page follows the voice until the reader scrolls away on their own
+  const following = useRef(false)
+
+  useLayoutEffect(() => {
+    setArticle(readArticle(header.current, body.current))
+  }, [])
 
   useEffect(() => {
-    document.title = post ? `${post.title} — Ramon Naula` : 'Entry not found — Ramon Naula'
+    document.title = `${post.title} — Ramon Naula`
   }, [post])
 
-  if (!post) return <NotFound />
+  useEffect(() => {
+    const letGo = () => {
+      following.current = false
+    }
+    window.addEventListener('wheel', letGo, { passive: true })
+    window.addEventListener('touchmove', letGo, { passive: true })
+    return () => {
+      window.removeEventListener('wheel', letGo)
+      window.removeEventListener('touchmove', letGo)
+    }
+  }, [])
 
+  // Mark the paragraph being read and keep it on screen
+  useEffect(() => {
+    if (!reading) return
+    reading.setAttribute('data-reading', '')
+    if (following.current && status === 'playing') {
+      const { top, bottom } = reading.getBoundingClientRect()
+      if (top < 80 || bottom > window.innerHeight - 140) {
+        reading.scrollIntoView({ block: 'center', behavior: scrollBehavior() })
+      }
+    }
+    return () => reading.removeAttribute('data-reading')
+  }, [reading, status])
+
+  const playPart = useCallback(
+    (index) => {
+      following.current = true
+      playFrom(parts[index].first)
+    },
+    [parts, playFrom],
+  )
+
+  const goTo = (event, part) => {
+    event.preventDefault()
+    following.current = false
+    if (part.id === 'start') {
+      window.scrollTo({ top: 0, behavior: scrollBehavior() })
+      return
+    }
+    const heading = document.getElementById(part.id)
+    heading?.scrollIntoView({ block: 'start', behavior: scrollBehavior() })
+    heading?.focus({ preventScroll: true })
+  }
+
+  const sectionLabel = (id) => {
+    const index = parts.findIndex((part) => part.id === id)
+    if (index === -1) return null
+    return (
+      <div className="section-label">
+        <span className="overline">
+          {two(index + 1)} / {two(parts.length)}
+        </span>
+        {canNarrate && (
+          <button type="button" className="listen" onClick={() => playPart(index)}>
+            <span aria-hidden="true">▸ </span>Listen from here
+            <span className="visually-hidden">: {parts[index].title}</span>
+          </button>
+        )}
+      </div>
+    )
+  }
+
+  const project = post.project && getProject(post.project)
   const index = posts.indexOf(post)
-  const newer = posts[index - 1]
-  const older = posts[index + 1]
 
   return (
     <div className="sheet">
-      <SheetMarks detail={`Entry ${post.number}`} />
-
       <div className="page">
         <SiteHeader />
 
         <main>
-          <article className="entry" ref={articleRef}>
-            <Link className="text-link entry__back" to="/blog">
-              <ArrowIcon length={21} /> Previous Blog
-            </Link>
+          <article className="entry">
+            <Contents parts={parts} current={current} onSelect={goTo} />
 
-            <ReadingProgress articleRef={articleRef} />
-
-            <header className="entry__header">
-              <h1 className="entry__title">{post.title}</h1>
-
-              <div className="entry__tags">
-                {post.phase && <span className="pill">{post.phase}</span>}
-                <time className="pill" dateTime={post.date}>
-                  {formatDate(post.date)}
-                </time>
-                {post.draft && <span className="pill pill--draft">Draft · not on the live site</span>}
-              </div>
-
-              {post.summary && <p className="entry__summary">{post.summary}</p>}
+            <header className="entry__header" ref={header}>
+              <p className="overline">
+                Entry {post.number} — {post.date.slice(0, 4)}&ensp;·&ensp;{post.topic}
+              </p>
+              <h1 className="page-title" data-narrate>
+                {post.title}
+              </h1>
+              {post.summary && (
+                <p className="page-lead" data-narrate>
+                  {post.summary}
+                </p>
+              )}
+              <p className="entry__byline">
+                By <strong>Ramon E Naula</strong> ·{' '}
+                <time dateTime={post.date}>{formatDate(post.date)}</time> · {post.minutes} min ·{' '}
+                {parts.length} {parts.length === 1 ? 'part' : 'parts'}
+                {post.draft && <span className="tag tag--draft">Draft · not on the live site</span>}
+              </p>
+              {project && (
+                <p className="entry__byline">
+                  Part of{' '}
+                  <Link className="link" to={`/projects/${project.slug}`}>
+                    {project.title}, my thesis project →
+                  </Link>
+                </p>
+              )}
+              <p className="overline entry__scroll" aria-hidden="true">
+                Scroll
+              </p>
             </header>
 
-            <div className="entry__body">
-              <Markdown slug={post.slug}>{post.body}</Markdown>
+            {post.cover && (
+              <Placeholder
+                className="media--hero entry__cover"
+                src={post.cover === 'placeholder' ? '' : `${import.meta.env.BASE_URL}blog/${post.slug}/${post.cover}`}
+                alt={post.coverAlt}
+                label="Hero image · interview photo or sketch"
+              />
+            )}
+
+            <div className="entry__body" ref={body}>
+              <SectionLabel value={sectionLabel}>
+                <Markdown slug={post.slug}>{post.body}</Markdown>
+              </SectionLabel>
             </div>
           </article>
 
-          {(older || newer) && (
-            <nav className="entry-pager" aria-label="More entries">
-              {older ? (
-                <Link className="entry-pager__link" to={`/blog/${older.slug}`}>
-                  <span className="entry-pager__label">
-                    <ArrowIcon /> Previous entry
-                  </span>
-                  <span className="entry-pager__title">{older.title}</span>
-                </Link>
-              ) : (
-                <span />
-              )}
-              {newer && (
-                <Link className="entry-pager__link entry-pager__link--next" to={`/blog/${newer.slug}`}>
-                  <span className="entry-pager__label">
-                    Next entry <ArrowIcon direction="right" />
-                  </span>
-                  <span className="entry-pager__title">{newer.title}</span>
-                </Link>
-              )}
-            </nav>
-          )}
+          <PagerCards
+            label="More entries"
+            previous={card(posts[index + 1], 'Previous entry')}
+            next={card(posts[index - 1], 'Next entry')}
+          />
         </main>
 
         <SiteFooter />
       </div>
+
+      {canNarrate && blocks.length > 0 && (
+        <NarratorPlayer
+          narrator={{
+            ...narrator,
+            toggle: () => {
+              following.current = true
+              narrator.toggle()
+            },
+          }}
+          parts={parts}
+          blocks={blocks}
+          current={current}
+          onPlayPart={playPart}
+        />
+      )}
     </div>
   )
+}
+
+export default function BlogPost() {
+  const { slug } = useParams()
+  const post = getPost(slug)
+  // Keyed so each entry starts with a fresh narrator and contents list
+  return post ? <Entry key={post.slug} post={post} /> : <NotFound />
 }

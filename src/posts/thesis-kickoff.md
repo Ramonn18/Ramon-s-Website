@@ -3,6 +3,7 @@ title: Thesis kickoff
 date: 2026-09-14
 phase: Thinking more Thinking and Research
 summary: "[This is the start of my Thesis]"
+cover: placeholder
 draft: true
 ---
 
