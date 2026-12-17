@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { MotionConfig, motion, useReducedMotion } from 'motion/react'
-import monogram from './assets/monogram.svg'
 import loadingAnimation from './assets/loading.gif'
+import HomeObject from './home/HomeObject.jsx'
 import { NAV_LEFT, NAV_RIGHT } from './nav.js'
 import './App.css'
 
@@ -14,22 +14,17 @@ const INSTANT = { duration: 0 }
 // The sheet marks wait for the dark background to clear before fading in
 const EDGE_DELAY = 0.3
 
-// A button's travel: quick and firm, not the springy curve the menu uses.
-const PRESS = { type: 'spring', stiffness: 420, damping: 32 }
-// Halfway down on hover, the rest of the way on press, and it stays down
-// while the menu it opened is showing.
-const BUTTON = {
-  raised: { scale: 1, y: 0 },
-  half: { scale: 0.97, y: 3 },
-  pressed: { scale: 0.94, y: 6 },
-}
-// The menu ripples out from the monogram: the pair beside it (Design, About
-// me) fades in first, then the outer pair. Each link rises into place and
-// overshoots a touch, the bounce. Closing runs the ripple backwards.
-const RIPPLE = 0.08
+// Pressing the button reveals the menu from left to right. A highlight runs
+// through it in the same order: UX/UI projects, Design, About me, Blog.
+const STEP_MS = 260
 const RISE = 10
-const BOUNCE = { type: 'spring', stiffness: 260, damping: 11, mass: 0.8 }
+const BOUNCE = { type: 'spring', stiffness: 260, damping: 14, mass: 0.8 }
 const FADE_OUT = { duration: 0.18, ease: [0.4, 0, 1, 1] }
+const NAV_COUNT = NAV_LEFT.length + NAV_RIGHT.length
+
+// The view pulls into focus once loading ends, like a camera lens
+const BLURRED = 'blur(14px)'
+const FOCUS_PULL = { duration: 0.9, ease: [0.22, 1, 0.36, 1] }
 
 const CORNERS = ['tl', 'tr', 'bl', 'br']
 
@@ -75,7 +70,10 @@ function MetaRow({ position, collapsed, ratio, size, transition }) {
       aria-hidden="true"
     >
       <span className="meta__start">RAMON NOIR</span>
-      <span>WEB PAGE</span>
+      <span className="meta__live">
+        <span className="meta__dot" />
+        LIVE
+      </span>
       <span className="meta__end">
         <span>{ratio}</span>
         <span>{size}</span>
@@ -84,21 +82,19 @@ function MetaRow({ position, collapsed, ratio, size, transition }) {
   )
 }
 
-function NavGroup({ items, side, open, reduceMotion }) {
-  const rings = items.length
+// `firstIndex` is where this group starts in the left-to-right order;
+// `litIndex` is the link the highlight is on, or -1.
+function NavGroup({ items, side, firstIndex, litIndex, open, reduceMotion }) {
   return (
     <ul className={`nav nav--${side}`} data-collapsed={open ? undefined : true}>
-      {items.map((item, index) => {
-        // Ring 0 sits next to the monogram; the left list runs toward it
-        const ring = side === 'left' ? rings - 1 - index : index
+      {items.map((item, offset) => {
+        const index = firstIndex + offset
+        const delay = (index * STEP_MS) / 1000
         const transition = reduceMotion
           ? INSTANT
           : open
-            ? {
-                y: { ...BOUNCE, delay: ring * RIPPLE },
-                opacity: { duration: 0.3, ease: 'easeOut', delay: ring * RIPPLE },
-              }
-            : { ...FADE_OUT, delay: (rings - 1 - ring) * RIPPLE * 0.5 }
+            ? { y: { ...BOUNCE, delay }, opacity: { duration: 0.2, ease: 'easeOut', delay } }
+            : FADE_OUT
         return (
           <motion.li
             key={item.to}
@@ -107,7 +103,12 @@ function NavGroup({ items, side, open, reduceMotion }) {
             animate={{ opacity: open ? 1 : 0, y: open || reduceMotion ? 0 : RISE }}
             transition={transition}
           >
-            <Link className="nav__link" to={item.to} tabIndex={open ? undefined : -1}>
+            <Link
+              className="nav__link"
+              to={item.to}
+              tabIndex={open ? undefined : -1}
+              data-lit={index === litIndex || undefined}
+            >
               {item.label}
             </Link>
           </motion.li>
@@ -122,6 +123,10 @@ export default function App() {
   const { ratio, size } = useViewportLabels()
   const [phase, setPhase] = useState(() => (introPlayed ? 'open' : 'loading')) // loading → intro ⇄ open
   const [hasToggled, setHasToggled] = useState(introPlayed)
+  const [litIndex, setLitIndex] = useState(-1)
+  const [hovered, setHovered] = useState(false)
+  const [held, setHeld] = useState(false)
+  const buttonRef = useRef(null)
 
   useEffect(() => {
     document.title = 'Ramon Naula'
@@ -136,14 +141,29 @@ export default function App() {
     return () => clearTimeout(timer)
   }, [phase, reduceMotion])
 
+  // Move the highlight along, one link at a time, until it runs off the end
+  useEffect(() => {
+    if (litIndex < 0) return
+    const timer = setTimeout(
+      () => setLitIndex(litIndex + 1 < NAV_COUNT ? litIndex + 1 : -1),
+      STEP_MS,
+    )
+    return () => clearTimeout(timer)
+  }, [litIndex])
+
   const loading = phase === 'loading'
   const open = phase === 'open'
   const transition = reduceMotion ? INSTANT : hasToggled ? REVEAL : INTRO
   const edgeFade = reduceMotion ? INSTANT : { ...INTRO, delay: EDGE_DELAY }
 
+  // Halfway down on hover, all the way on press, and it stays down while the
+  // menu it opened is showing.
+  const press = held || open ? 'pressed' : hovered ? 'half' : 'raised'
+
   const toggleNav = () => {
     setHasToggled(true)
     setPhase(open ? 'intro' : 'open')
+    setLitIndex(open || reduceMotion ? -1 : 0)
   }
 
   return (
@@ -177,28 +197,59 @@ export default function App() {
         <MetaRow position="top" collapsed={loading} ratio={ratio} size={size} transition={edgeFade} />
         <MetaRow position="bottom" collapsed={loading} ratio={ratio} size={size} transition={edgeFade} />
 
-        <nav className="hub" aria-label="Main">
-          <NavGroup items={NAV_LEFT} side="left" open={open} reduceMotion={reduceMotion} />
+        <motion.div
+          className="object"
+          initial={false}
+          animate={{
+            opacity: loading ? 0 : 1,
+            filter: loading && !reduceMotion ? BLURRED : 'blur(0px)',
+          }}
+          transition={reduceMotion ? INSTANT : FOCUS_PULL}
+        >
+          <HomeObject
+            frameRef={buttonRef}
+            press={press}
+            lidOpen={!loading}
+            reduceMotion={Boolean(reduceMotion)}
+          />
+        </motion.div>
 
-          <motion.button
+        <nav className="hub" aria-label="Main">
+          <NavGroup
+            items={NAV_LEFT}
+            side="left"
+            firstIndex={0}
+            litIndex={litIndex}
+            open={open}
+            reduceMotion={reduceMotion}
+          />
+
+          <button
+            ref={buttonRef}
             type="button"
             className="mark"
             onClick={toggleNav}
+            onPointerEnter={(event) => setHovered(event.pointerType !== 'touch')}
+            onPointerLeave={() => {
+              setHovered(false)
+              setHeld(false)
+            }}
+            onPointerDown={() => setHeld(true)}
+            onPointerUp={() => setHeld(false)}
+            onPointerCancel={() => setHeld(false)}
             disabled={loading}
             aria-expanded={open}
             aria-label={open ? 'Hide menu' : 'Show menu'}
-            initial={false}
-            animate={{
-              opacity: loading ? 0 : 1,
-              ...(reduceMotion ? {} : open ? BUTTON.half : BUTTON.raised),
-            }}
-            whileHover={loading || reduceMotion ? undefined : { ...BUTTON.half, transition: PRESS }}
-            whileTap={loading || reduceMotion ? undefined : { ...BUTTON.pressed, transition: PRESS }}
-          >
-            <img src={monogram} alt="" width="312" height="322" />
-          </motion.button>
+          />
 
-          <NavGroup items={NAV_RIGHT} side="right" open={open} reduceMotion={reduceMotion} />
+          <NavGroup
+            items={NAV_RIGHT}
+            side="right"
+            firstIndex={NAV_LEFT.length}
+            litIndex={litIndex}
+            open={open}
+            reduceMotion={reduceMotion}
+          />
         </nav>
       </motion.main>
     </MotionConfig>

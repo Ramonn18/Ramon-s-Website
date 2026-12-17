@@ -1,8 +1,7 @@
 /*
-  Home screen, built from the Figma section
-  "Section: Home Screen (Animation — Starting Point)" (1440 × 900 frames).
-  Pixel values below are the frame's measurements. Crosshairs, labels and
-  nav buttons live in sheet.css.
+  Home screen: the page is seen through a film camera. Corner marks and labels
+  frame a 3D button; pressing it reveals the menu. Crosshairs, labels and nav
+  buttons live in sheet.css, the 3D scene in home/homeObjectScene.js.
 */
 
 .stage {
@@ -23,7 +22,14 @@
   pointer-events: none;
 }
 
-/* Monogram + navigation */
+/* The marks and labels belong to the camera's viewfinder, so they sit in front
+   of what it is looking at */
+.stage > .crosshair,
+.stage > .meta {
+  z-index: 1;
+}
+
+/* Button + navigation */
 .hub {
   position: absolute;
   inset: 0;
@@ -33,8 +39,9 @@
 }
 
 .nav {
+  position: relative;
   display: flex;
-  gap: 50px;
+  gap: 24px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -42,12 +49,12 @@
 
 .nav--left {
   justify-self: end;
-  margin-right: 78px;
+  margin-right: 8px;
 }
 
 .nav--right {
   justify-self: start;
-  margin-left: 100px;
+  margin-left: 8px;
 }
 
 /* Closed, the links keep their places, invisible and unclickable, so the
@@ -57,48 +64,79 @@
 }
 
 .mark {
-  /* Sits above the nav, as in Figma, so links slide out from behind it */
   position: relative;
-  z-index: 1;
   grid-column: 2;
   display: block;
-  width: 312px;
-  aspect-ratio: 312 / 322;
+  /* Leaves both nav groups their room on either side */
+  width: clamp(300px, 100vw - 620px, 620px);
+  max-height: 68.9svh; /* keeps the lid below the labels on short screens */
+  aspect-ratio: 1;
   padding: 0;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--radius-lg);
   background: none;
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .mark:disabled {
   cursor: default;
 }
 
-/* The monogram is a physical button: it sits raised, and its shadow collapses
-   as it travels down — halfway on hover, fully on press. The scale and lift
-   are driven by Motion in App.jsx; this is just the depth under it. */
-.mark img {
-  display: block;
+/* The 3D object fills the screen so its stand can run off the bottom edge.
+   Its size follows .mark, and clicks go to .mark. */
+.object {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.object__canvas {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  filter: drop-shadow(0 7px 11px rgb(26 26 26 / 0.15));
-  transition: filter var(--speed) var(--ease-out);
 }
 
-.mark:hover:not(:disabled) img,
-.mark:focus-visible:not(:disabled) img {
-  filter: drop-shadow(0 3px 5px rgb(26 26 26 / 0.12));
+.object__fallback {
+  width: min(312px, 48vw);
+  height: auto;
 }
 
-.mark:active:not(:disabled) img,
-.mark[aria-expanded='true'] img {
-  filter: drop-shadow(0 1px 2px rgb(26 26 26 / 0.1));
+/* The highlight that runs through the menu as it opens */
+.nav__link[data-lit] {
+  background: var(--ink);
+  color: var(--floral-white);
+}
+
+/* "Live" replaces the page label, with a recording light beside it */
+.meta__live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.meta__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--crimson);
+  /* Blinks for under 5 seconds, then holds steady (WCAG 2.2.2) */
+  animation: live-blink 1.2s steps(1) 4;
+}
+
+@keyframes live-blink {
+  50% {
+    opacity: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mark img {
-    transition: none;
+  .meta__dot {
+    animation: none;
   }
 }
 
@@ -109,11 +147,11 @@
   }
 
   .nav--left {
-    margin-right: 24px;
+    margin-right: 0;
   }
 
   .nav--right {
-    margin-left: 24px;
+    margin-left: 0;
   }
 }
 
@@ -123,7 +161,7 @@
     grid-template-columns: 1fr;
     grid-template-rows: 1fr auto 1fr;
     justify-items: center;
-    row-gap: 32px;
+    row-gap: 8px;
     padding-block: 96px;
   }
 
@@ -136,19 +174,27 @@
     grid-row: 1;
     align-self: end;
     justify-self: center;
-    margin: 0;
+    margin: 0 0 24px;
   }
 
   .nav--right {
+    /* One link on each side of the stand */
     grid-row: 3;
     align-self: start;
-    justify-self: center;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: clamp(88px, 30vw, 160px);
+    justify-self: stretch;
     margin: 0;
+  }
+
+  .nav--right .nav__item:first-child {
+    justify-self: end;
   }
 
   .mark {
     grid-row: 2;
     grid-column: auto;
-    width: clamp(160px, 48vw, 312px);
+    width: min(84vw, 46svh);
   }
 }

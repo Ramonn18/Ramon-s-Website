@@ -31,3 +31,7 @@ blog-inbox/*
 *.njsproj
 *.sln
 *.sw?
+
+# Purchased 3D pack: its license forbids redistributing the original files, and
+# they are too large for GitHub. The site uses src/assets/3d/home-button.glb.
+src/assets/Industrial_Control_Buttons_and_Switches_Pack/
