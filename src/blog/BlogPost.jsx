@@ -60,6 +60,7 @@ function Contents({ parts, current, onSelect }) {
           <li key={part.id}>
             <a
               className="contents__link"
+              data-cursor-label="Jump to part"
               href={`#${part.id}`}
               aria-current={index === current ? 'location' : undefined}
               onClick={(event) => onSelect(event, part)}
@@ -222,7 +223,11 @@ function Entry({ post }) {
               {project && (
                 <p className="entry__byline">
                   Part of{' '}
-                  <Link className="link" to={`/projects/${project.slug}`}>
+                  <Link
+                    className="link"
+                    to={`/projects/${project.slug}`}
+                    data-cursor-label="View project"
+                  >
                     {project.title}, my thesis project →
                   </Link>
                 </p>
@@ -271,6 +276,7 @@ function Entry({ post }) {
 
           <PagerCards
             label="More entries"
+            guide="Read entry"
             previous={card(posts[index + 1], 'Previous entry')}
             next={card(posts[index - 1], 'Next entry')}
           />

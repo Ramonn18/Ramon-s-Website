@@ -7,7 +7,8 @@
 
 .sheet {
   position: relative;
-  min-height: 100svh; /* no background: the ripples show through from behind */
+  min-height: 100svh;
+  background: var(--cream);
 }
 
 /* ---------- Corner crosshairs (64 × 64 at 53 / 49) ---------- */

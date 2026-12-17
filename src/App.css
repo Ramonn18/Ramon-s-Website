@@ -8,6 +8,7 @@
   position: relative;
   min-height: 100svh;
   overflow: hidden;
+  background: var(--cream);
 }
 
 /* Loading animation (dark frame) */

@@ -82,6 +82,7 @@ function NavGroup({ items, side, firstIndex, litIndex, open, reduceMotion }) {
             <Link
               className="nav__link"
               to={item.to}
+              data-cursor-label={item.guide}
               tabIndex={open ? undefined : -1}
               data-lit={index === litIndex || undefined}
             >
@@ -156,7 +157,7 @@ export default function App() {
         className="stage"
         aria-busy={loading}
         initial={false}
-        animate={{ backgroundColor: loading ? 'rgba(26, 26, 26, 1)' : 'rgba(246, 243, 234, 0)' }}
+        animate={{ backgroundColor: loading ? '#1a1a1a' : '#f6f3ea' }}
       >
         <motion.img
           className="loader"
@@ -223,7 +224,7 @@ export default function App() {
             onPointerCancel={() => setHeld(false)}
             disabled={loading}
             aria-expanded={open}
-            data-cursor-label={open ? 'Close' : 'Press'}
+            data-cursor-label={open ? 'Click — to close menu' : 'Click — to open menu'}
             aria-label={open ? 'Hide menu' : 'Show menu'}
           >
             <span className="mark__hit" />

@@ -83,6 +83,7 @@ export default function ProjectPage() {
 
           <PagerCards
             label="More projects"
+            guide="View project"
             previous={card(projects[index - 1], 'Previous project')}
             next={card(projects[index + 1], 'Next project')}
           />

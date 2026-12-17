@@ -9,7 +9,7 @@ function NavGroup({ items, side }) {
     <ul className={`site-header__nav site-header__nav--${side}`}>
       {items.map((item) => (
         <li key={item.to}>
-          <NavLink className="nav__link" to={item.to}>
+          <NavLink className="nav__link" to={item.to} data-cursor-label={item.guide}>
             {item.label}
           </NavLink>
         </li>
@@ -28,7 +28,7 @@ export default function SiteHeader() {
       <nav className="site-header__menu" aria-label="Main">
         <NavGroup items={NAV_LEFT} side="left" />
 
-        <Link to="/" className="site-header__home" aria-label="Home">
+        <Link to="/" className="site-header__home" aria-label="Home" data-cursor-label="Back to home">
           <img src={monogram} alt="" width="312" height="322" />
         </Link>
 

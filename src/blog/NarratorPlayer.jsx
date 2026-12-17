@@ -156,6 +156,7 @@ export default function NarratorPlayer({
             className="player__play"
             onClick={toggle}
             aria-label={playing ? 'Pause' : 'Play'}
+            data-cursor-label={started ? undefined : 'Click — to listen'}
           >
             <Icon name={playing ? 'pause' : 'play'} />
           </button>

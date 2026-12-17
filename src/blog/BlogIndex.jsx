@@ -51,7 +51,7 @@ export default function BlogIndex() {
                       <Link
                         className="entry-row"
                         to={`/blog/${post.slug}`}
-                        data-cursor-label="Read"
+                        data-cursor-label="Read entry"
                       >
                         <span className="entry-row__title">{post.title}</span>
                         {post.summary && <span className="entry-row__summary">{post.summary}</span>}
