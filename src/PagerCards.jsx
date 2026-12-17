@@ -7,13 +7,13 @@ export default function PagerCards({ previous, next, label }) {
   return (
     <nav className="pager" aria-label={label}>
       {previous && (
-        <Link className="pager__card" to={previous.to}>
+        <Link className="pager__card" data-cursor-label="Read" to={previous.to}>
           <span className="overline">← {previous.label}</span>
           <span className="pager__title">{previous.title}</span>
         </Link>
       )}
       {next && (
-        <Link className="pager__card pager__card--next" to={next.to}>
+        <Link className="pager__card pager__card--next" data-cursor-label="Read" to={next.to}>
           <span className="overline">{next.label} →</span>
           <span className="pager__title">{next.title}</span>
         </Link>

@@ -14,7 +14,7 @@ export default function SunScene() {
             A small scene of me, food or my desk that reacts to the reader
           </p>
           <button type="button" className="scene__toggle" onClick={() => setNight(!night)}>
-            <span aria-hidden="true">{night ? '☀' : '☾'}</span>
+            <span aria-hidden="true">{night ? '☀\uFE0E' : '☾\uFE0E'}</span>
             {night ? 'Bring the sun up' : 'Put the sun down'}
           </button>
         </div>

@@ -3,9 +3,10 @@ import { Link, useNavigate } from 'react-router'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import SiteHeader from '../SiteHeader.jsx'
 import SiteFooter from '../SiteFooter.jsx'
-import ProjectCursor from './ProjectCursor.jsx'
+import Placeholder from '../Placeholder.jsx'
+import ProjectPreview from './ProjectPreview.jsx'
 import { categories, projects, yearSpan } from './projects.js'
-import { useMediaQuery } from './useMediaQuery.js'
+import { useMediaQuery } from '../useMediaQuery.js'
 import '../pages.css'
 import './projects.css'
 
@@ -16,7 +17,7 @@ const OPEN_MS = 400
 export default function ProjectsPage() {
   const reduceMotion = useReducedMotion()
   const hasMouse = useMediaQuery('(min-width: 861px) and (hover: hover) and (pointer: fine)')
-  const customCursor = hasMouse && !reduceMotion
+  const showPreview = hasMouse && !reduceMotion
   const navigate = useNavigate()
   const [category, setCategory] = useState(ALL)
   const [hovered, setHovered] = useState(null)
@@ -39,13 +40,13 @@ export default function ProjectsPage() {
     const plainClick =
       event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey
     // detail is 0 when the keyboard opened the link: no card to grow then
-    if (!customCursor || !plainClick || event.detail === 0) return
+    if (!showPreview || !plainClick || event.detail === 0) return
     event.preventDefault()
     setOpening(project)
   }
 
   return (
-    <div className="sheet" data-custom-cursor={customCursor || undefined}>
+    <div className="sheet">
       <div className="page">
         <SiteHeader />
 
@@ -59,7 +60,7 @@ export default function ProjectsPage() {
               Case studies in product, interaction and research.{' '}
               {hasMouse
                 ? 'Hover a project to peek inside, click to read the full story.'
-                : 'Choose a project to read the full story.'}
+                : 'Tap a project to read the full story.'}
             </p>
           </section>
 
@@ -70,7 +71,11 @@ export default function ProjectsPage() {
                 type="button"
                 className="filter"
                 aria-pressed={category === name}
-                onClick={() => setCategory(name)}
+                onClick={(event) => {
+                  setCategory(name)
+                  // Phones: bring a half-hidden filter into view
+                  event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center' })
+                }}
               >
                 {name} <span className="filter__count">{String(count).padStart(2, '0')}</span>
               </button>
@@ -90,10 +95,16 @@ export default function ProjectsPage() {
                 >
                   <Link
                     className="project-row"
+                    data-cursor="view"
                     to={`/projects/${project.slug}`}
                     onPointerEnter={() => setHovered(project)}
                     onClick={(event) => open(event, project)}
                   >
+                    <Placeholder
+                      className="project-row__image"
+                      src={project.cover}
+                      label="Project image or muted video loop"
+                    />
                     <span className="project-row__number">{project.number}</span>
                     <span className="project-row__text">
                       <span className="overline">{project.tags}</span>
@@ -114,7 +125,7 @@ export default function ProjectsPage() {
         <SiteFooter />
       </div>
 
-      {customCursor && <ProjectCursor project={opening ?? hovered} opening={opening} />}
+      {showPreview && <ProjectPreview project={opening ?? hovered} opening={opening} />}
     </div>
   )
 }

@@ -68,7 +68,8 @@
 
   /* Inner pages (blog, projects): 1280 wide with 80 margins at 1440 */
   --content-max: 1280px;
-  --page-gutter: clamp(20px, 5.56vw, 80px);
+  --page-gutter: clamp(24px, 5.56vw, 80px);
+  --mobile-header-height: 80px; /* stays at the top on tablets and phones */
   --measure-text: 680px; /* paragraphs: 45 to 75 characters a line */
 
   /* ---------- Type: Inter, weights 400 / 500 / 600 / 700 ---------- */

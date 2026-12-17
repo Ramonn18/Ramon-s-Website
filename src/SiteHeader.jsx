@@ -1,6 +1,8 @@
 import { Link, NavLink } from 'react-router'
+import MobileHeader from './MobileHeader.jsx'
 import monogram from './assets/monogram.svg'
 import { NAV_LEFT, NAV_RIGHT } from './nav.js'
+import { useMediaQuery } from './useMediaQuery.js'
 
 function NavGroup({ items, side }) {
   return (
@@ -17,7 +19,10 @@ function NavGroup({ items, side }) {
 }
 
 // Monogram centered with two buttons either side, as on the Home screen.
+// Tablets and phones get a bar with a menu button instead.
 export default function SiteHeader() {
+  const compact = useMediaQuery('(max-width: 860px)')
+  if (compact) return <MobileHeader />
   return (
     <header className="site-header">
       <nav className="site-header__menu" aria-label="Main">

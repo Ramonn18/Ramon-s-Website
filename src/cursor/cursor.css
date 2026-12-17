@@ -1,0 +1,131 @@
+/* The site's mouse (Cursor.jsx) and the water behind the page (Ripples.jsx) */
+
+/* Set only while a mouse is moving over the page */
+[data-mouse],
+[data-mouse] *:not(input, textarea, select, iframe, video) {
+  cursor: none !important;
+}
+
+/* Between the page color and the content: pages keep a clear background */
+.ripples {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.cursor-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.cursor-at {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+}
+
+/* Everything is centered on the mouse's point */
+.cursor-shadow,
+.cursor-button,
+.cursor-ring,
+.cursor-view {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.cursor-shadow {
+  top: -14px;
+  left: -17px;
+  width: 34px;
+  height: 28px;
+  background: var(--midnight);
+  filter: blur(3px);
+}
+
+/* ---------- The push button ---------- */
+.cursor-button {
+  top: -18px;
+  left: -18px;
+  width: 36px;
+  height: 36px;
+  perspective: 240px;
+}
+
+.cursor-button__body,
+.cursor-button__cap {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.cursor-button__collar {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 25%, #3a4760, var(--midnight) 62%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+}
+
+.cursor-button__layer {
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  background: var(--crimson-dark);
+}
+
+/* The top of the cap catches the light */
+.cursor-button__layer:last-child {
+  background: radial-gradient(
+    circle at 36% 28%,
+    #ffa3ae 0,
+    var(--light-coral) 14%,
+    var(--crimson) 46%,
+    var(--crimson-deep) 100%
+  );
+}
+
+/* ---------- Over links, projects and labels ---------- */
+/* The light edge keeps the ring visible on dark buttons */
+.cursor-ring {
+  top: -22px;
+  left: -22px;
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid var(--crimson-deep);
+  box-shadow: 0 0 0 1px rgb(246 243 234 / 0.75);
+}
+
+.cursor-view {
+  top: -48px;
+  left: -48px;
+  width: 96px;
+  height: 96px;
+  background: var(--ink);
+  font: 600 0.875rem / 1.5 var(--font-sans);
+  color: var(--floral-white);
+}
+
+.cursor-label {
+  position: absolute;
+  bottom: 22px;
+  left: 20px;
+  padding: 5px 12px;
+  border-radius: var(--radius-full);
+  background: var(--ink);
+  font: var(--type-overline);
+  letter-spacing: var(--track-overline);
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--floral-white);
+  transform-origin: 0% 100%;
+}

@@ -8,6 +8,7 @@ import './index.css'
 import './sheet.css'
 import App from './App.jsx'
 import ScrollToTop from './ScrollToTop.jsx'
+import Cursor from './cursor/Cursor.jsx'
 
 // The blog pulls in react-markdown, remark-gfm and every entry's text. Home
 // never renders any of it, so it loads on demand instead of in the main bundle.
@@ -20,6 +21,7 @@ createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter basename={import.meta.env.BASE_URL}>
       <ScrollToTop />
+      <Cursor />
       {/* A bare sheet while a route arrives, so the cream never flashes white */}
       <Suspense fallback={<div className="sheet" />}>
         <Routes>

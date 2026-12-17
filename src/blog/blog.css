@@ -14,7 +14,7 @@
 
 /* ---------- Index ---------- */
 .blog-index {
-  overflow: hidden; /* the circle runs off the right edge */
+  overflow-x: clip; /* the circle runs off the right edge; clip keeps the header sticky */
 }
 
 .blog-index__hero {
@@ -199,6 +199,10 @@
   color: var(--text-quiet);
 }
 
+.entry-row__tags {
+  display: contents;
+}
+
 .entry-row__topic {
   font-weight: 600;
   color: var(--crimson-deep);
@@ -214,6 +218,7 @@
 .entry__header {
   grid-column: 2;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: var(--space-24);
   max-width: 800px;
@@ -350,9 +355,8 @@
 [data-reading] {
   background: var(--white);
   box-shadow:
-    -16px 0 0 var(--white),
-    -19px 0 0 var(--crimson-deep),
-    0 0 0 12px var(--white);
+    0 0 0 14px var(--white),
+    -3px 0 0 14px var(--crimson-deep);
 }
 
 /* ---------- Entry body ---------- */
@@ -618,8 +622,10 @@
   color: var(--white);
 }
 
-.player__play:hover {
-  background: var(--crimson-dark);
+@media (hover: hover) {
+  .player__play:hover {
+    background: var(--crimson-dark);
+  }
 }
 
 .player__play:active {
@@ -720,6 +726,11 @@
   border-radius: var(--radius-card);
   background: var(--white);
   box-shadow: 0 8px 24px rgb(12 21 38 / 0.12);
+}
+
+.player__panel ol {
+  margin: 0;
+  padding: 0;
   list-style: none;
 }
 
@@ -762,8 +773,36 @@
   color: var(--ink);
 }
 
+/* Only phones give the player a place of its own in the page */
+.player-slot {
+  display: contents;
+}
+
+.player__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--target);
+  height: var(--target);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--ink);
+}
+
+.player__icon[aria-expanded='true'] {
+  background: var(--placeholder);
+}
+
+.player__icon--follow[aria-pressed='true'] {
+  border-color: var(--crimson-deep);
+  background: var(--floral-white);
+  color: var(--crimson-deep);
+}
+
 /* Room for the narrator, so it never covers the footer */
-.sheet:has(> .player) .site-footer {
+.sheet:has(.player) .site-footer {
   padding-bottom: 132px;
 }
 
@@ -829,7 +868,32 @@
   }
 }
 
+/* Phone, from the Figma "Blog — Mobile" frames (390 wide) */
 @media (max-width: 720px) {
+  .blog-index__hero {
+    padding-top: var(--space-32);
+  }
+
+  .scene {
+    width: min(270px, 70vw);
+    margin: 68px auto 0;
+  }
+
+  .scene::before {
+    inset: -12%;
+    border-width: 2px;
+  }
+
+  .scene__note {
+    gap: var(--space-8);
+  }
+
+  .years {
+    gap: var(--space-48);
+    margin-top: 84px;
+    padding-bottom: var(--space-24);
+  }
+
   .year {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -837,11 +901,78 @@
   .year__header {
     display: flex;
     align-items: baseline;
-    gap: var(--space-12);
+    justify-content: space-between;
+    padding-bottom: var(--space-8);
   }
 
+  .year__count {
+    margin: 0;
+  }
+
+  .entry-row {
+    border-top: 1px solid var(--silver);
+    border-bottom: 0;
+  }
+
+  .entry-row__tags {
+    display: flex;
+    flex-basis: 100%;
+    gap: var(--space-8);
+    margin-top: var(--space-4);
+  }
+
+  .entry-row__tags:empty {
+    display: none;
+  }
+
+  /* ---------- Entry ---------- */
   .entry__header {
-    min-height: calc(100svh - 200px);
+    gap: var(--space-16);
+    min-height: 0;
+    padding: var(--space-32) 0;
+  }
+
+  .entry__scroll,
+  .entry__separator {
+    display: none;
+  }
+
+  .entry__author {
+    flex-basis: 100%;
+  }
+
+  .entry__body {
+    margin-top: var(--space-32);
+  }
+
+  .entry__body p,
+  .entry__body ul,
+  .entry__body ol,
+  .entry__body blockquote {
+    margin-bottom: var(--space-24);
+  }
+
+  .entry__body h2 {
+    margin-bottom: var(--space-24);
+  }
+
+  .entry__body .section-label + :is(h2, h3) {
+    margin-top: var(--space-8);
+  }
+
+  [data-reading] {
+    box-shadow:
+      0 0 0 13px var(--white),
+      -3px 0 0 13px var(--crimson);
+  }
+
+  .entry-figure {
+    margin: var(--space-24) 0;
+  }
+
+  .entry-figure img,
+  .entry-figure video {
+    border-radius: var(--radius-lg);
   }
 
   /* Too narrow for two columns: the image sits above its paragraph */
@@ -855,14 +986,176 @@
     order: 0;
   }
 
-  .player__time,
-  .player__hint,
-  .player__option--parts {
-    display: none;
+  /* ---------- Narrator: one slim row ---------- */
+  /* It starts in the page, under the intro. Once played it sits at the foot of
+     the screen, and this box keeps its old place so the text doesn't jump. */
+  .player-slot {
+    display: block;
+    height: 66px;
+    margin-inline: -8px;
+  }
+
+  .player-slot + .entry__cover {
+    margin-top: var(--space-32);
+  }
+
+  .player {
+    position: static;
+    width: auto;
+    border: 0;
+    border-radius: var(--radius-lg);
+    translate: none;
+  }
+
+  .player-slot[data-docked] .player {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    left: 16px;
+    z-index: 40;
+    animation: player-dock 0.4s var(--ease-out);
+  }
+
+  /* Page color behind the player, so text doesn't show under its edge */
+  .player-slot[data-docked]::after {
+    content: '';
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 9;
+    height: 49px;
+    background: var(--cream);
+  }
+
+  .sheet:has(.player) .site-footer {
+    padding-bottom: var(--space-48);
+  }
+
+  .sheet:has(.player-slot[data-docked]) .site-footer {
+    padding-bottom: 114px;
   }
 
   .player__bar {
-    gap: var(--space-4);
+    gap: 0;
+    padding: 8px 8px 5px;
+  }
+
+  .player__play {
+    width: var(--target);
+    height: var(--target);
+  }
+
+  .player__now {
+    align-self: stretch;
+    align-content: center;
+    margin: 0;
+    padding: 0 var(--space-12);
+  }
+
+  .player__title {
+    gap: var(--space-8);
+    font: var(--type-button);
+  }
+
+  .player__now[aria-expanded='true'] svg {
+    rotate: 180deg;
+  }
+
+  .player__option {
+    padding: 0;
+  }
+
+  .player__progress {
+    padding: 0 8px 6px;
+  }
+
+  /* Parts and Transcript open as a sheet over the dimmed page */
+  .player-dim {
+    position: fixed;
+    inset: 0;
+    z-index: 39;
+    background: rgb(12 21 38 / 0.6);
+    touch-action: none;
+  }
+
+  .player__panel {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    left: 16px;
+    z-index: 40;
+    max-height: calc(100svh - 32px);
+    border: 0;
+    border-radius: var(--radius-lg);
+  }
+
+  .player-slot[data-docked] .player__panel {
+    bottom: 90px;
+    max-height: calc(100svh - 106px);
+  }
+
+  .player__heading {
+    position: sticky;
+    top: -8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--target);
+    padding-left: var(--space-12);
+    background: var(--white);
+    font: var(--type-caption);
+    color: var(--text-quiet);
+  }
+
+  .player__part {
+    min-height: 48px;
+    gap: var(--space-12);
+    border-radius: var(--radius-md);
+  }
+
+  /* A dash per part, as in the desktop contents list */
+  .player__part::before {
+    content: '';
+    flex: none;
+    width: 16px;
+    height: 2px;
+    margin-left: 12px;
+    background: var(--gray);
+  }
+
+  .player__part[aria-current] {
+    background: var(--floral-white);
+  }
+
+  .player__part[aria-current]::before {
+    width: 28px;
+    margin-left: 0;
+    background: var(--crimson-deep);
+  }
+
+  .player__part .overline {
+    order: 1;
+    margin-left: auto;
+    font: var(--type-caption);
+    letter-spacing: var(--track-caption);
+  }
+
+  /* Short enough to leave the text showing above it */
+  .player-slot .player__panel.player__transcript {
+    max-height: 55svh;
+    padding: var(--space-8);
+  }
+
+  .player__transcript p {
+    margin-inline: var(--space-12);
+  }
+}
+
+@keyframes player-dock {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
   }
 }
 
@@ -872,5 +1165,9 @@
   .scene__circle,
   .scene__sun {
     transition: none;
+  }
+
+  .player-slot[data-docked] .player {
+    animation: none;
   }
 }

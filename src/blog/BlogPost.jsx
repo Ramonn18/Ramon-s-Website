@@ -105,7 +105,10 @@ function Entry({ post }) {
   const current = narrating ? blocks[position.block].part : inView
   const reading = narrating ? blocks[position.block].element : null
   // The page follows the voice until the reader scrolls away on their own
-  const following = useRef(false)
+  const [following, setFollowing] = useState(true)
+  // Phones: the player starts under the intro and moves to the foot of the
+  // screen the first time it plays
+  const [docked, setDocked] = useState(false)
 
   useLayoutEffect(() => {
     setArticle(readArticle(header.current, body.current))
@@ -116,8 +119,8 @@ function Entry({ post }) {
   }, [post])
 
   useEffect(() => {
-    const letGo = () => {
-      following.current = false
+    const letGo = (event) => {
+      if (!event.target.closest?.('.player')) setFollowing(false)
     }
     window.addEventListener('wheel', letGo, { passive: true })
     window.addEventListener('touchmove', letGo, { passive: true })
@@ -131,18 +134,21 @@ function Entry({ post }) {
   useEffect(() => {
     if (!reading) return
     reading.setAttribute('data-reading', '')
-    if (following.current && status === 'playing') {
-      const { top, bottom } = reading.getBoundingClientRect()
-      if (top < 80 || bottom > window.innerHeight - 140) {
-        reading.scrollIntoView({ block: 'center', behavior: scrollBehavior() })
-      }
-    }
     return () => reading.removeAttribute('data-reading')
-  }, [reading, status])
+  }, [reading])
+
+  useEffect(() => {
+    if (!reading || !following || status !== 'playing') return
+    const { top, bottom } = reading.getBoundingClientRect()
+    if (top < 96 || bottom > window.innerHeight - 140) {
+      reading.scrollIntoView({ block: 'center', behavior: scrollBehavior() })
+    }
+  }, [reading, status, following])
 
   const playPart = useCallback(
     (index) => {
-      following.current = true
+      setFollowing(true)
+      setDocked(true)
       playFrom(parts[index].first)
     },
     [parts, playFrom],
@@ -150,7 +156,7 @@ function Entry({ post }) {
 
   const goTo = (event, part) => {
     event.preventDefault()
-    following.current = false
+    setFollowing(false)
     if (part.id === 'start') {
       window.scrollTo({ top: 0, behavior: scrollBehavior() })
       return
@@ -170,7 +176,7 @@ function Entry({ post }) {
         </span>
         {canNarrate && (
           <button type="button" className="listen" onClick={() => playPart(index)}>
-            <span aria-hidden="true">▸ </span>Listen from here
+            <span aria-hidden="true">{'▶\uFE0E '}</span>Listen from here
             <span className="visually-hidden">: {parts[index].title}</span>
           </button>
         )}
@@ -203,9 +209,14 @@ function Entry({ post }) {
                 </p>
               )}
               <p className="entry__byline">
-                By <strong>Ramon E Naula</strong> ·{' '}
-                <time dateTime={post.date}>{formatDate(post.date)}</time> · {post.minutes} min ·{' '}
-                {parts.length} {parts.length === 1 ? 'part' : 'parts'}
+                <span className="entry__author">
+                  By <strong>Ramon E Naula</strong>
+                </span>
+                <span className="entry__separator">·</span>
+                <span>
+                  <time dateTime={post.date}>{formatDate(post.date)}</time> · {post.minutes} min ·{' '}
+                  {parts.length} {parts.length === 1 ? 'part' : 'parts'}
+                </span>
                 {post.draft && <span className="tag tag--draft">Draft · not on the live site</span>}
               </p>
               {project && (
@@ -220,6 +231,27 @@ function Entry({ post }) {
                 Scroll
               </p>
             </header>
+
+            {canNarrate && blocks.length > 0 && (
+              <div className="player-slot" data-docked={docked || undefined}>
+                <NarratorPlayer
+                  narrator={{
+                    ...narrator,
+                    toggle: () => {
+                      if (status !== 'playing') setFollowing(true)
+                      setDocked(true)
+                      narrator.toggle()
+                    },
+                  }}
+                  parts={parts}
+                  blocks={blocks}
+                  current={current}
+                  following={following}
+                  onFollow={() => setFollowing(!following)}
+                  onPlayPart={playPart}
+                />
+              </div>
+            )}
 
             {post.cover && (
               <Placeholder
@@ -246,22 +278,6 @@ function Entry({ post }) {
 
         <SiteFooter />
       </div>
-
-      {canNarrate && blocks.length > 0 && (
-        <NarratorPlayer
-          narrator={{
-            ...narrator,
-            toggle: () => {
-              following.current = true
-              narrator.toggle()
-            },
-          }}
-          parts={parts}
-          blocks={blocks}
-          current={current}
-          onPlayPart={playPart}
-        />
-      )}
     </div>
   )
 }

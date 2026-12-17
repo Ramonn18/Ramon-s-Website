@@ -27,6 +27,11 @@
     padding var(--speed) var(--ease-out);
 }
 
+/* Phones and tablets only: a mouse gets the hover preview instead */
+.project-row__image {
+  display: none;
+}
+
 .project-row__number {
   font: var(--type-h5);
   color: var(--text-quiet);
@@ -93,41 +98,13 @@
   color: var(--floral-white);
 }
 
-/* ---------- Cursor and preview (mouse only) ---------- */
-[data-custom-cursor],
-[data-custom-cursor] :is(a, button) {
-  cursor: none;
-}
-
-.project-cursor {
+/* ---------- Hover preview (mouse only; the cursor is in cursor/) ---------- */
+.project-preview {
   position: fixed;
   inset: 0;
   z-index: 20;
   overflow: hidden;
   pointer-events: none;
-}
-
-.cursor-follow {
-  position: absolute;
-  top: 0;
-  left: 0;
-}
-
-.cursor {
-  display: grid;
-  place-items: center;
-  border: 2px solid var(--ink);
-  border-radius: 50%;
-  background: var(--ink);
-  translate: -50% -50%;
-  font: 600 0.875rem / 1.5 var(--font-sans);
-  color: var(--floral-white);
-  transition: background-color 0.16s var(--ease-out);
-}
-
-/* A ring keeps the link underneath readable */
-.cursor[data-shape='ring'] {
-  background: transparent;
 }
 
 .preview-card {
@@ -228,41 +205,104 @@
   }
 }
 
+/* Tablet and phone: each project is a picture with its text underneath */
 @media (max-width: 860px) {
+  /* One line that scrolls sideways, edge to edge. The extra room top and
+     bottom keeps focus rings from being cut off. */
   .project-filters {
+    flex-wrap: nowrap;
     justify-content: flex-start;
-    margin-top: var(--space-32);
+    margin: calc(var(--space-32) - 6px) calc(-1 * var(--page-gutter)) 0;
+    padding: 6px var(--page-gutter);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .project-filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .project-filters .filter {
+    flex: none;
   }
 
   .project-list {
-    margin-top: var(--space-32);
+    margin-top: 18px;
+    border-top: 0;
   }
 
-  /* Number and year on one line, the text under them, the arrow at the end */
   .project-row,
   .project-row:hover,
   .project-row:focus-visible {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: var(--space-12) var(--space-16);
-    padding: 28px 0;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'image image image'
+      'number tags years'
+      'title title title'
+      'summary summary summary';
+    align-items: baseline;
+    gap: var(--space-8);
+    padding: var(--space-24) 0 var(--space-32);
+    border-top: 1px solid var(--ink);
+    border-bottom: 0;
+    background: none;
   }
 
-  .project-row__years {
-    grid-row: 1;
-    grid-column: 2;
-    justify-self: end;
-    padding: 0;
+  .project-row__image {
+    display: grid;
+    grid-area: image;
+    aspect-ratio: 342 / 214;
+    margin-bottom: var(--space-8);
+  }
+
+  .project-row__image.media--empty {
+    background: var(--silver);
+    font: var(--type-caption);
+    color: var(--ink);
   }
 
   .project-row__text {
-    grid-column: 1 / -1;
+    display: contents;
+  }
+
+  .project-row__text .overline {
+    grid-area: tags;
+  }
+
+  .project-row__number {
+    grid-area: number;
+    font: var(--type-overline);
+    letter-spacing: var(--track-overline);
+  }
+
+  .project-row__title {
+    grid-area: title;
+  }
+
+  .project-row__summary {
+    grid-area: summary;
+  }
+
+  .project-row__years {
+    grid-area: years;
+    padding: 0;
+    font: var(--type-caption);
   }
 
   .project-row__arrow {
-    grid-column: 2;
-    justify-self: end;
-    width: var(--target);
-    height: var(--target);
+    display: none;
+  }
+
+  .project__cover {
+    margin-top: var(--space-8);
+  }
+
+  .project__columns {
+    margin-top: var(--space-32);
+  }
+
+  .project__header {
+    gap: var(--space-16);
   }
 }
 

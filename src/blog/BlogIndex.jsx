@@ -48,7 +48,11 @@ export default function BlogIndex() {
                 <ul className="year__entries">
                   {inYear.map((post) => (
                     <li key={post.slug}>
-                      <Link className="entry-row" to={`/blog/${post.slug}`}>
+                      <Link
+                        className="entry-row"
+                        to={`/blog/${post.slug}`}
+                        data-cursor-label="Read"
+                      >
                         <span className="entry-row__title">{post.title}</span>
                         {post.summary && <span className="entry-row__summary">{post.summary}</span>}
                         <span className="entry-row__meta">
@@ -59,12 +63,14 @@ export default function BlogIndex() {
                             {post.number} · <time dateTime={post.date}>{formatDate(post.date)}</time>{' '}
                             · {post.minutes} min
                           </span>
-                          {canNarrate && (
-                            <span className="tag">
-                              <span aria-hidden="true">▶</span> Narrated
-                            </span>
-                          )}
-                          {post.draft && <span className="tag tag--draft">Draft</span>}
+                          <span className="entry-row__tags">
+                            {canNarrate && (
+                              <span className="tag">
+                                <span aria-hidden="true">{'▶\uFE0E'}</span> Narrated
+                              </span>
+                            )}
+                            {post.draft && <span className="tag tag--draft">Draft</span>}
+                          </span>
                         </span>
                       </Link>
                     </li>

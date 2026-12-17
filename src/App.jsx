@@ -4,6 +4,7 @@ import { MotionConfig, motion, useReducedMotion } from 'motion/react'
 import loadingAnimation from './assets/loading.gif'
 import HomeObject from './home/HomeObject.jsx'
 import { NAV_LEFT, NAV_RIGHT } from './nav.js'
+import { useViewportLabels } from './useViewportLabels.js'
 import './App.css'
 
 // Timings and curves from the Figma prototype ("Refined Prototype" page)
@@ -33,33 +34,6 @@ const CORNERS = ['tl', 'tr', 'bl', 'br']
 // Remembered for this page load only: coming back from another page skips
 // the intro and shows the open menu, while a refresh replays it.
 let introPlayed = false
-
-// The sheet's edge labels describe the window they are being read in, so they
-// track the viewport rather than quoting the 1440 x 900 Figma frame.
-// Resize fires continuously, so updates are coalesced to one a frame.
-function useViewportLabels() {
-  const read = () => ({ w: Math.round(window.innerWidth), h: Math.round(window.innerHeight) })
-  const [{ w, h }, setSize] = useState(read)
-
-  useEffect(() => {
-    let frame = 0
-    const onResize = () => {
-      cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(() => setSize(read()))
-    }
-    window.addEventListener('resize', onResize)
-    return () => {
-      cancelAnimationFrame(frame)
-      window.removeEventListener('resize', onResize)
-    }
-  }, [])
-
-  return {
-    // Landscape reads "1.78:1", portrait flips to "1:1.78" rather than "0.56:1"
-    ratio: w >= h ? `${(w / h).toFixed(2)}:1` : `1:${(h / w).toFixed(2)}`,
-    size: `${w} × ${h}`,
-  }
-}
 
 function MetaRow({ position, collapsed, ratio, size, transition }) {
   return (
@@ -182,7 +156,7 @@ export default function App() {
         className="stage"
         aria-busy={loading}
         initial={false}
-        animate={{ backgroundColor: loading ? '#1a1a1a' : '#f6f3ea' }}
+        animate={{ backgroundColor: loading ? 'rgba(26, 26, 26, 1)' : 'rgba(246, 243, 234, 0)' }}
       >
         <motion.img
           className="loader"
@@ -249,6 +223,7 @@ export default function App() {
             onPointerCancel={() => setHeld(false)}
             disabled={loading}
             aria-expanded={open}
+            data-cursor-label={open ? 'Close' : 'Press'}
             aria-label={open ? 'Hide menu' : 'Show menu'}
           >
             <span className="mark__hit" />
