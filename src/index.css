@@ -30,6 +30,7 @@ body {
 }
 
 :focus-visible {
-  outline: 1px solid var(--ink);
-  outline-offset: 3px;
+  /* 2px gap, then a 2px Midnight ring */
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }

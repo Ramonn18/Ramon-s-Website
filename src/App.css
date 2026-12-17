@@ -102,6 +102,21 @@
   }
 }
 
+/* Small laptops and landscape tablets: the 48px nav buttons need tighter gaps */
+@media (max-width: 1140px) {
+  .nav {
+    gap: 8px;
+  }
+
+  .nav--left {
+    margin-right: 24px;
+  }
+
+  .nav--right {
+    margin-left: 24px;
+  }
+}
+
 /* Tablet and phone: stack the nav above and below the monogram */
 @media (max-width: 860px) {
   .hub {

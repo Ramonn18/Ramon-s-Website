@@ -152,7 +152,7 @@ export default function App() {
         className="stage"
         aria-busy={loading}
         initial={false}
-        animate={{ backgroundColor: loading ? '#1a1a1a' : '#e8e8e1' }}
+        animate={{ backgroundColor: loading ? '#1a1a1a' : '#f6f3ea' }}
       >
         <motion.img
           className="loader"

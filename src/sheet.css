@@ -61,7 +61,7 @@
   right: var(--gutter);
 }
 
-/* ---------- Edge labels (10px, at x 99 / y 61) ---------- */
+/* ---------- Edge labels (12px caption, at x 99 / y 61) ---------- */
 /* The bottom row is the top row rotated 180°, so the start label lands
    bottom-right and the end label bottom-left — as drawn in Figma. */
 .meta {
@@ -75,7 +75,8 @@
      would otherwise sit flush against each other */
   column-gap: 16px;
   margin: 0;
-  font: var(--type-label);
+  font: var(--type-caption);
+  letter-spacing: var(--track-caption);
   /* Home's labels count the live viewport; equal-width digits stop them
      twitching as the numbers change during a resize */
   font-variant-numeric: tabular-nums;
@@ -105,41 +106,69 @@
   justify-self: end;
 }
 
-/* ---------- Nav button (Figma "Buttons": Default / Variant2 on hover) ---------- */
+/* ---------- Nav button (style guide: Default / Hover / Focus / Pressed) ---------- */
+/* Hover underlines, pressed and the current page fill, focus adds the ring
+   from index.css — so no state relies on color alone. */
 .nav__link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  /* Figma hand-tunes each button's padding to a set width; one padding value
-     for all of them keeps the system consistent as labels change. */
-  min-width: 77px;
   height: var(--button-height);
-  padding: 0 var(--button-pad);
+  padding: 0 var(--nav-pad);
   border-radius: var(--button-radius);
-  font: var(--type-ui);
+  font: var(--type-nav);
   color: var(--ink);
   text-decoration: none;
   white-space: nowrap;
   transition:
     background-color var(--speed) var(--ease-out),
+    box-shadow var(--speed) var(--ease-out),
     color var(--speed) var(--ease-out);
 }
 
-.nav__link:hover,
-.nav__link:focus-visible,
+.nav__link:hover {
+  box-shadow: inset 0 -2px 0 var(--ink);
+}
+
+.nav__link:active,
 .nav__link[aria-current='page'] {
   background: var(--ink);
+  color: var(--floral-white);
+}
+
+/* ---------- Body button (style guide: calls to action inside a page) ---------- */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--button-height);
+  padding: 0 var(--button-pad);
+  border: 0;
+  border-radius: var(--button-radius);
+  background: var(--crimson-deep);
+  font: var(--type-button);
   color: var(--white);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--speed) var(--ease-out);
+}
+
+.button:hover {
+  background: var(--crimson-dark);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.button:active {
+  background: var(--crimson-pressed);
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.25);
 }
 
 /* ---------- Page header ---------- */
-/* Monogram centered with two buttons either side, matching the Home screen
-   and the Blog frames: monogram 50 × 52 at y 30, buttons 30 tall at y 37.
+/* Monogram centered with two buttons either side, matching the Home screen.
 
-   The header is lifted above the page because display type set tight
-   (line-height 1 on a 424px hero) overflows its own box by the negative
-   half-leading — about 44px — and, being later in the DOM, would otherwise
-   paint over the nav and swallow its clicks. */
+   Lifted above the page so nothing later in the DOM can cover the nav. */
 .site-header {
   position: relative;
   z-index: 1;
@@ -191,7 +220,7 @@
   }
 
   .site-header__nav .nav__link {
-    padding: 0 14px;
+    padding: 0 12px;
   }
 }
 
@@ -209,7 +238,7 @@
   }
 
   .site-header__nav {
-    gap: 4px;
+    gap: 8px;
   }
 
   .site-header__nav--left {
