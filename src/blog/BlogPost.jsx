@@ -198,7 +198,7 @@ function Entry({ post }) {
             <Contents parts={parts} current={current} onSelect={goTo} />
 
             <header
-              className={`entry__header ${post.cover ? '' : 'entry__header--no-cover'}`}
+              className={`entry__header ${post.cover === 'placeholder' ? '' : 'entry__header--no-cover'}`}
               ref={header}
             >
               <p className="overline">
@@ -235,7 +235,7 @@ function Entry({ post }) {
                   </Link>
                 </p>
               )}
-              {post.cover && (
+              {post.cover === 'placeholder' && (
                 <p className="overline entry__scroll" aria-hidden="true">
                   Scroll
                 </p>

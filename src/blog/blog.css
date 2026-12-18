@@ -1374,9 +1374,18 @@
   color: var(--text-quiet);
 }
 
-/* A real cover photo keeps its own shape, so sketches aren't cut off.
-   The gray placeholder keeps the banner shape. */
+/* A real cover photo sits in the text column, under the title, shown
+   as cropped (crop the file itself to change its shape). The gray placeholder keeps the full-width banner. */
 img.entry__cover {
+  grid-column: 2;
+  max-width: 800px;
   aspect-ratio: auto;
   height: auto;
+  margin-top: var(--space-48);
+}
+
+@media (max-width: 1000px) {
+  img.entry__cover {
+    grid-column: 1;
+  }
 }
