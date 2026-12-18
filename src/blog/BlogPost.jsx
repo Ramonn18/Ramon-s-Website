@@ -197,7 +197,10 @@ function Entry({ post }) {
           <article className="entry">
             <Contents parts={parts} current={current} onSelect={goTo} />
 
-            <header className="entry__header" ref={header}>
+            <header
+              className={`entry__header ${post.cover ? '' : 'entry__header--no-cover'}`}
+              ref={header}
+            >
               <p className="overline">
                 Entry {post.number} — {post.date.slice(0, 4)}&ensp;·&ensp;{post.topic}
               </p>
@@ -232,9 +235,11 @@ function Entry({ post }) {
                   </Link>
                 </p>
               )}
-              <p className="overline entry__scroll" aria-hidden="true">
-                Scroll
-              </p>
+              {post.cover && (
+                <p className="overline entry__scroll" aria-hidden="true">
+                  Scroll
+                </p>
+              )}
             </header>
 
             {canNarrate && blocks.length > 0 && (

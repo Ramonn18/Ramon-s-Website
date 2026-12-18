@@ -251,6 +251,12 @@
   margin-left: var(--space-8);
 }
 
+/* No cover image: nothing to scroll to, so the text starts right away */
+.entry__header--no-cover {
+  min-height: 0;
+  padding-bottom: 0;
+}
+
 .entry__scroll {
   align-self: end;
   margin-top: var(--space-24);
@@ -1366,4 +1372,11 @@
   margin: var(--space-8) 0 0;
   font: var(--type-body-small);
   color: var(--text-quiet);
+}
+
+/* A real cover photo keeps its own shape, so sketches aren't cut off.
+   The gray placeholder keeps the banner shape. */
+img.entry__cover {
+  aspect-ratio: auto;
+  height: auto;
 }

@@ -4,6 +4,8 @@ date: 2026-12-18
 phase: Prototype
 project: apair
 summary: My Thesis Lab zine, and the story from my aPair prototype that you can play right here.
+cover: apair-sketch.jpg
+coverAlt: "Pencil sketches of aPair: two roof-shaped housings with speaker grille, power button, two projectors and a camera, a hand holding a phone with Share pics, Send note and Live buttons, and the eave projecting \"Hi!\" and a note onto a table. Notes: shared feed, hands-free use, private experience, all valued at home."
 draft: false
 ---
 
