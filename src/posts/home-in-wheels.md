@@ -4,7 +4,7 @@ date: 2026-12-18
 phase: Prototype
 project: apair
 summary: My Thesis Lab zine, and the story from my aPair prototype that you can play right here.
-draft: true
+draft: false
 ---
 
 ## Play the story
