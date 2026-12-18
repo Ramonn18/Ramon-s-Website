@@ -1,7 +1,9 @@
 import { memo, use } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
+import GameFrame from './GameFrame.jsx'
 import { SectionLabel } from './sectionLabel.js'
+import ZineViewer from './ZineViewer.jsx'
 
 const BASE = import.meta.env.BASE_URL
 
@@ -27,6 +29,22 @@ function embedFrameSrc(url) {
 }
 
 function Embed({ path, url, caption }) {
+  // A PDF becomes a page-by-page zine viewer
+  if (/\.pdf(\?|#|$)/i.test(url)) return <ZineViewer src={assetUrl(path, url)} caption={caption} />
+
+  // A game built into public/play/<name>/. An optional "cover: image.jpg"
+  // after the address shows before the reader presses Play.
+  if (url.startsWith('/play/')) {
+    const [address, cover] = url.split(/\s+cover:\s*/)
+    return (
+      <GameFrame
+        src={assetUrl(path, address)}
+        cover={cover && assetUrl(path, cover)}
+        caption={caption}
+      />
+    )
+  }
+
   const frameSrc = embedFrameSrc(url)
   let media
 

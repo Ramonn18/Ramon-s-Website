@@ -1171,3 +1171,199 @@
     animation: none;
   }
 }
+
+/* ---------- Playable game (```embed /play/…) ---------- */
+.entry-game {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: var(--ink);
+}
+
+.entry-game__cover {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: var(--ink);
+  cursor: pointer;
+}
+
+.entry-game__cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0;
+  opacity: 0.85;
+  transition: opacity var(--speed) var(--ease-out);
+}
+
+.entry-game__cover:hover img {
+  opacity: 1;
+}
+
+.entry-game__play {
+  position: relative;
+}
+
+.entry-game__cover:hover .entry-game__play {
+  background: var(--crimson-dark);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.entry-game__cover:focus-visible {
+  outline: 3px solid var(--crimson-deep);
+  outline-offset: 3px;
+}
+
+.entry-game:fullscreen {
+  border: 0;
+  border-radius: 0;
+}
+
+.entry-game__bar {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-16);
+}
+
+.entry-game__bar .link-button {
+  white-space: nowrap;
+}
+
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.link-button:hover {
+  color: var(--link-hover);
+}
+
+/* ---------- Zine (```embed file.pdf) ---------- */
+.zine__stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 320px;
+  padding: var(--space-24);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--placeholder);
+  touch-action: pan-y;
+}
+
+.zine__stage:focus-visible {
+  outline: 3px solid var(--crimson-deep);
+  outline-offset: 3px;
+}
+
+.zine__spread {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  max-width: min(100%, calc(78vh * 1.55));
+  box-shadow: 0 6px 24px rgb(12 21 38 / 0.18);
+}
+
+.zine__spread--single {
+  grid-template-columns: 1fr;
+  max-width: min(100%, calc(78vh * 0.773));
+}
+
+/* A lone cover or back page sits where it would in the open zine */
+@media (min-width: 900px) {
+  .zine__spread--single {
+    max-width: min(50%, calc(78vh * 0.773));
+  }
+}
+
+.zine__page {
+  aspect-ratio: 612 / 792;
+  background: var(--white);
+}
+
+.zine__page canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.zine__spread:not(.zine__spread--single) .zine__page:first-child {
+  box-shadow: inset -12px 0 16px -12px rgb(12 21 38 / 0.25);
+}
+
+.zine__loading {
+  margin: 0;
+  font: var(--type-body-small);
+  color: var(--text-quiet);
+}
+
+/* Click the left or right half of the zine to turn the page */
+.zine__turn {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.zine__turn--back {
+  left: 0;
+}
+
+.zine__turn--next {
+  right: 0;
+}
+
+.zine__turn:disabled {
+  cursor: default;
+}
+
+.zine__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--space-12);
+  font: var(--type-body-small);
+}
+
+.zine__arrow {
+  padding: var(--space-8) var(--space-12);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-full);
+  background: var(--white);
+  font: var(--type-body-small);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.zine__arrow:hover:not(:disabled) {
+  background: var(--ink);
+  color: var(--white);
+}
+
+.zine__arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.zine__meta {
+  margin: var(--space-8) 0 0;
+  font: var(--type-body-small);
+  color: var(--text-quiet);
+}
