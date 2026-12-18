@@ -83,20 +83,20 @@
   --track-caption: 0.01em;
   --track-overline: 0.08em;
 
-  --type-display: 700 clamp(3rem, 2.47rem + 2.254vw, 4.5rem) / 1.12 var(--font-sans); /* 48 → 72 */
-  --type-h1: 700 clamp(2.5rem, 2.148rem + 1.502vw, 3.5rem) / 1.15 var(--font-sans); /* 40 → 56 */
-  --type-h2: 600 clamp(2rem, 1.736rem + 1.127vw, 2.75rem) / 1.2 var(--font-sans); /* 32 → 44 */
-  --type-h3: 600 clamp(1.75rem, 1.574rem + 0.751vw, 2.25rem) / 1.25 var(--font-sans); /* 28 → 36 */
-  --type-h4: 600 clamp(1.5rem, 1.412rem + 0.376vw, 1.75rem) / 1.3 var(--font-sans); /* 24 → 28 */
-  --type-h5: 600 clamp(1.25rem, 1.206rem + 0.188vw, 1.375rem) / 1.37 var(--font-sans); /* 20 → 22 */
-  --type-h6: 600 1.125rem / 1.45 var(--font-sans); /* 18 */
-  --type-body-large: 400 clamp(1.125rem, 1.081rem + 0.188vw, 1.25rem) / 1.6 var(--font-sans); /* 18 → 20 */
-  --type-body: 400 1rem / 1.5 var(--font-sans); /* 16 */
-  --type-body-small: 400 0.875rem / 1.5 var(--font-sans); /* 14, metadata only */
-  --type-button: 600 1rem / 1.5 var(--font-sans); /* 16 */
-  --type-nav: 400 1rem / 1.5 var(--font-sans); /* 16 */
-  --type-caption: 500 0.75rem / 1.5 var(--font-sans); /* 12, short labels only */
-  --type-overline: 800 0.75rem / 1.334 var(--font-sans); /* 12, uppercase */
+  --type-display: 700 clamp(3rem, 2.47rem + 2.254vw, 4.5rem) / clamp(3.5rem, 2.972rem + 2.254vw, 5rem) var(--font-sans); /* 48 → 72 */
+  --type-h1: 700 clamp(2.5rem, 2.148rem + 1.502vw, 3.5rem) / clamp(3rem, 2.648rem + 1.502vw, 4rem) var(--font-sans); /* 40 → 56 */
+  --type-h2: 600 clamp(2rem, 1.736rem + 1.127vw, 2.75rem) / clamp(2.5rem, 2.236rem + 1.127vw, 3.25rem) var(--font-sans); /* 32 → 44 */
+  --type-h3: 600 clamp(1.75rem, 1.574rem + 0.751vw, 2.25rem) / clamp(2.25rem, 2.074rem + 0.751vw, 2.75rem) var(--font-sans); /* 28 → 36 */
+  --type-h4: 600 clamp(1.5rem, 1.412rem + 0.376vw, 1.75rem) / clamp(2rem, 1.912rem + 0.376vw, 2.25rem) var(--font-sans); /* 24 → 28 */
+  --type-h5: 600 clamp(1.25rem, 1.206rem + 0.188vw, 1.375rem) / clamp(1.75rem, 1.706rem + 0.188vw, 1.875rem) var(--font-sans); /* 20 → 22 */
+  --type-h6: 600 1.125rem / 1.625rem var(--font-sans); /* 18 */
+  --type-body-large: 400 clamp(1.125rem, 1.081rem + 0.188vw, 1.25rem) / clamp(1.75rem, 1.662rem + 0.376vw, 2rem) var(--font-sans); /* 18 → 20 */
+  --type-body: 400 1rem / 1.5rem var(--font-sans); /* 16 */
+  --type-body-small: 400 0.875rem / 1.3125rem var(--font-sans); /* 14, metadata only */
+  --type-button: 600 1rem / 1.5rem var(--font-sans); /* 16 */
+  --type-nav: 400 1rem / 1.5rem var(--font-sans); /* 16 */
+  --type-caption: 500 0.75rem / 1.125rem var(--font-sans); /* 12, short labels only */
+  --type-overline: 600 0.75rem / 1rem var(--font-sans); /* 12, uppercase */
 
   /* ---------- Components ---------- */
   --button-height: 48px;

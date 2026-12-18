@@ -368,7 +368,7 @@
 /* ---------- Entry body ---------- */
 .entry__body {
   margin-top: clamp(40px, 4.4vw, 64px);
-  font: var(--type-body-large);
+  font: var(--type-body);
 }
 
 .entry__body > :first-child {
